@@ -113,3 +113,20 @@ html[lang="en"] body { font-family: Manrope, sans-serif; }
   .dark .comparison-spec-value { border-color: #343b31; }
   .dark .comparison-mobile-product { color: #a3b18a; }
 }
+/* Keep the custom password toggle from overlapping Edge's built-in reveal icon. */
+.auth-password-input::-ms-reveal,
+.auth-password-input::-ms-clear { display: none; }
+/* Keep authentication field icons and input padding paired in both languages. */
+.auth-field-icon { left: .875rem; }
+.auth-password-toggle { right: .75rem; }
+.auth-field-input { padding-left: 2.75rem; padding-right: 1rem; }
+.auth-field-input.auth-password-input { padding-right: 3rem; }
+html[dir="rtl"] .auth-field-icon { left: auto; right: .875rem; }
+html[dir="rtl"] .auth-password-toggle { right: auto; left: .75rem; }
+html[dir="rtl"] .auth-field-input { padding-left: 1rem; padding-right: 2.75rem; }
+html[dir="rtl"] .auth-field-input.auth-password-input { padding-left: 3rem; padding-right: 2.75rem; }
+html[dir="rtl"] .auth-field-input[dir="ltr"] { text-align: left; }
+.login-input[aria-invalid="true"] { border-color: #b91c1c; box-shadow: 0 0 0 2px rgb(185 28 28 / 14%); }
+.dark .login-input[aria-invalid="true"] { border-color: #f87171; }
+.field-error { margin-top: .45rem; color: #b91c1c; font-size: .75rem; font-weight: 700; line-height: 1.5; }
+.dark .field-error { color: #fca5a5; }

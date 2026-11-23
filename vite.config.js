@@ -21,6 +21,8 @@ export default defineConfig({
         productDetails: resolve(import.meta.dirname, 'src/product-details.html'),
         comparison: resolve(import.meta.dirname, 'src/comparison.html'),
         favorites: resolve(import.meta.dirname, 'src/favorites.html'),
+        login: resolve(import.meta.dirname, 'src/login.html'),
+        register: resolve(import.meta.dirname, 'src/register.html'),
       },
     },
   },

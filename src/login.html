@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <script>try { const language = localStorage.getItem('techora-language') === 'en' ? 'en' : 'ar'; document.documentElement.lang = language; document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr'; } catch {}</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      try {
+        const savedTheme = localStorage.getItem('techora-theme');
+        const useDarkTheme = savedTheme ? savedTheme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', useDarkTheme);
+      } catch {
+        document.documentElement.classList.toggle('dark', window.matchMedia('(prefers-color-scheme: dark)').matches);
+      }
+    </script>
+    <meta name="description" content="سجّل الدخول إلى TECHORA لاكتشاف الأجهزة ومقارنة المواصفات." />
+    <title>تسجيل الدخول | TECHORA</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Material+Symbols+Outlined:FILL@0..1&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/input.css" />
+  </head>
+  <body class="flex min-h-screen flex-col bg-cream-100 text-olive-900 antialiased transition-colors duration-300 dark:bg-charcoal-bg dark:text-cream-100">
+    <div id="site-header"></div>
+
+    <main class="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 items-center gap-8 px-5 pt-20 pb-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:px-10 lg:pt-24 lg:pb-12" dir="ltr">
+      <section id="login-panel" class="w-full max-w-xl justify-self-center" aria-labelledby="login-title">
+        <div class="mb-3 inline-flex items-center gap-2 rounded-full bg-olive-100 px-3 py-1.5 text-xs font-bold tracking-wide text-olive-700 dark:bg-charcoal-surface dark:text-olive-300">
+          <span class="h-2 w-2 animate-pulse rounded-full bg-olive-600 dark:bg-olive-400"></span><span>بوابة TECHORA</span>
+        </div>
+        <h1 id="login-title" class="text-3xl font-extrabold tracking-tight text-olive-900 sm:text-4xl dark:text-cream-50">أهلًا بعودتك</h1>
+        <p class="mt-3 max-w-lg text-sm leading-7 text-olive-700 sm:text-base dark:text-cream-300">سجّل الدخول لتتابع أجهزتك المفضلة وتقارن المواصفات وتكتشف اختيارات مناسبة لك.</p>
+
+        <form id="login-form" class="mt-8 flex flex-col gap-5" novalidate>
+          <div>
+            <label class="mb-2 block text-sm font-bold" for="login-email">البريد الإلكتروني</label>
+            <div class="relative">
+              <span class="auth-field-icon material-symbols-outlined pointer-events-none absolute top-1/2 -translate-y-1/2 text-[20px] text-olive-600 dark:text-olive-300" aria-hidden="true">mail</span>
+              <input class="auth-field-input login-input w-full rounded-xl border border-cream-400 bg-cream-50 py-3 text-left text-sm text-olive-900 shadow-sm outline-none transition focus:border-olive-600 focus:ring-2 focus:ring-olive-600/20 dark:border-charcoal-border dark:bg-charcoal-surface dark:text-cream-50" id="login-email" name="email" type="email" autocomplete="email" placeholder="اكتب بريدك الإلكتروني" aria-describedby="email-error" aria-invalid="false" required dir="ltr" />
+            </div>
+            <p class="field-error hidden" id="email-error" role="alert"></p>
+          </div>
+
+          <div>
+            <label class="mb-2 block text-sm font-bold" for="login-password">كلمة المرور</label>
+            <div class="relative">
+              <span class="auth-field-icon material-symbols-outlined pointer-events-none absolute top-1/2 -translate-y-1/2 text-[20px] text-olive-600 dark:text-olive-300" aria-hidden="true">lock</span>
+              <input class="auth-field-input login-input auth-password-input w-full rounded-xl border border-cream-400 bg-cream-50 py-3 text-left text-sm text-olive-900 shadow-sm outline-none transition focus:border-olive-600 focus:ring-2 focus:ring-olive-600/20 dark:border-charcoal-border dark:bg-charcoal-surface dark:text-cream-50" id="login-password" name="password" type="password" autocomplete="current-password" placeholder="اكتب كلمة المرور" aria-describedby="password-error" aria-invalid="false" required dir="ltr" />
+              <button class="auth-password-toggle absolute top-1/2 -translate-y-1/2 rounded-md p-1 text-olive-700 hover:text-olive-900 dark:text-cream-300 dark:hover:text-cream-50" id="toggle-password" type="button" aria-label="إظهار كلمة المرور" aria-pressed="false"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span></button>
+            </div>
+            <p class="field-error hidden" id="password-error" role="alert"></p>
+          </div>
+
+          <label class="flex w-fit cursor-pointer items-center gap-2 text-sm text-olive-700 dark:text-cream-300">
+            <input class="h-4 w-4 accent-olive-600" type="checkbox" name="remember" />
+            <span>تذكرني على هذا الجهاز</span>
+          </label>
+
+          <button class="primary-button w-full justify-center py-3.5" type="submit"><span>دخول</span><span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></button>
+          <p class="hidden rounded-xl border border-olive-300 bg-olive-100 px-4 py-3 text-sm leading-6 text-olive-800 dark:border-charcoal-border dark:bg-charcoal-surface dark:text-cream-200" id="login-feedback" role="status" aria-live="polite"></p>
+        </form>
+        <p class="mt-5 text-center text-sm text-olive-700 dark:text-cream-300"><span>لسه معندكش حساب؟</span> <a class="font-bold text-olive-700 underline decoration-olive-400 underline-offset-4 hover:text-olive-900 dark:text-olive-300 dark:hover:text-cream-50" href="/register.html">إنشاء حساب</a></p>
+      </section>
+
+      <aside id="showcase-panel" class="relative mx-auto min-h-[420px] w-full max-w-2xl overflow-hidden rounded-2xl bg-charcoal-bg shadow-xl sm:min-h-[500px] lg:min-h-[600px]">
+        <img class="absolute inset-0 h-full w-full object-cover" src="/images/banners/login-workspace.jpg" alt="لابتوب على مكتب عمل" />
+        <div class="absolute inset-0 bg-gradient-to-t from-charcoal-bg/95 via-charcoal-bg/40 to-charcoal-bg/10"></div>
+        <div class="absolute inset-x-5 top-5 flex items-center justify-between gap-3 sm:inset-x-7 sm:top-7">
+          <span class="rounded-full bg-cream-50/90 px-3 py-1.5 text-[11px] font-semibold text-olive-800 backdrop-blur">مواصفات موثوقة</span>
+          <span class="rounded-full bg-cream-50/90 px-3 py-1.5 text-[11px] font-bold text-olive-800 backdrop-blur">TECHORA</span>
+        </div>
+        <div class="absolute inset-x-5 bottom-5 sm:inset-x-7 sm:bottom-7">
+          <span class="text-xs font-bold uppercase tracking-[0.16em] text-olive-300">TECHORA</span>
+          <h2 class="mt-2 text-2xl font-extrabold leading-tight text-cream-50 sm:text-3xl">اكتشف التقنية. اختر بذكاء.</h2>
+          <p class="mt-3 max-w-lg text-sm leading-6 text-cream-100/80">منتجات مختارة ومواصفات واضحة تساعدك تختار بثقة.</p>
+          <div class="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
+            <div class="rounded-xl bg-charcoal-bg/70 p-3 text-cream-50 backdrop-blur-md"><span class="material-symbols-outlined text-olive-300" aria-hidden="true">memory</span><span class="mt-1 block text-xs font-semibold">مواصفات موثوقة</span></div>
+            <div class="rounded-xl bg-charcoal-bg/70 p-3 text-cream-50 backdrop-blur-md"><span class="material-symbols-outlined text-olive-300" aria-hidden="true">compare_arrows</span><span class="mt-1 block text-xs font-semibold">مقارنة سهلة</span></div>
+            <div class="rounded-xl bg-charcoal-bg/70 p-3 text-cream-50 backdrop-blur-md"><span class="material-symbols-outlined text-olive-300" aria-hidden="true">devices</span><span class="mt-1 block text-xs font-semibold">اختيارات تناسبك</span></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <div id="site-footer"></div>
+    <div id="global-ai-chat"></div>
+    <script type="module" src="/js/pages/login.js"></script>
+  </body>
+</html>
