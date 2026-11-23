@@ -1,0 +1,30 @@
+﻿<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <script>try { const language = localStorage.getItem('techora-language') === 'en' ? 'en' : 'ar'; document.documentElement.lang = language; document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr'; } catch {}</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      try {
+        const savedTheme = localStorage.getItem('techora-theme');
+        const useDarkTheme = savedTheme ? savedTheme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', useDarkTheme);
+      } catch {
+        document.documentElement.classList.toggle('dark', window.matchMedia('(prefers-color-scheme: dark)').matches);
+      }
+    </script>
+    <title>المفضلة | TECHORA</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Material+Symbols+Outlined:FILL@0..1&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/input.css" />
+  </head>
+  <body class="min-h-screen bg-cream-100 text-olive-900 antialiased selection:bg-olive-600 selection:text-white transition-colors duration-300 dark:bg-charcoal-bg dark:text-cream-100">
+    <div id="site-header"></div>
+    <main id="page-content" class="min-h-screen pt-16"></main>
+    <div id="site-footer"></div>
+    <div id="global-ai-chat"></div>
+    <script type="module" src="/js/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,27 @@
+﻿import { defineConfig } from 'vite';
+import tailwindcss from '@tailwindcss/vite';
+import { resolve } from 'node:path';
+
+export default defineConfig({
+  root: 'src',
+  publicDir: '../public',
+  plugins: [tailwindcss()],
+  server: {
+    proxy: {
+      '/api': `http://127.0.0.1:${process.env.TECHORA_API_PORT || 3002}`,
+    },
+  },
+  build: {
+    outDir: '../dist',
+    emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        home: resolve(import.meta.dirname, 'src/index.html'),
+        products: resolve(import.meta.dirname, 'src/products.html'),
+        productDetails: resolve(import.meta.dirname, 'src/product-details.html'),
+        comparison: resolve(import.meta.dirname, 'src/comparison.html'),
+        favorites: resolve(import.meta.dirname, 'src/favorites.html'),
+      },
+    },
+  },
+});

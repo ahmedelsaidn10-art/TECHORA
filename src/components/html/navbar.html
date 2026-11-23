@@ -1,0 +1,30 @@
+<header class="fixed inset-x-0 top-0 z-40 border-b border-cream-400/50 bg-cream-100/90 shadow-sm backdrop-blur-xl dark:border-charcoal-border/70 dark:bg-charcoal-bg/90">
+  <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 lg:px-10">
+    <a class="flex items-center gap-3" href="/" aria-label="الصفحة الرئيسية لـ TECHORA">
+      <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-olive-600 text-cream-50 shadow-sm dark:bg-olive-400 dark:text-charcoal-bg"><span class="material-symbols-outlined" aria-hidden="true">memory</span></span>
+      <span class="leading-tight"><span class="block text-lg font-extrabold tracking-tight text-olive-800 dark:text-cream-50">TECHORA</span><span class="hidden text-[10px] tracking-wide text-olive-700 sm:block dark:text-olive-300">اكتشف التقنية. اختر بذكاء.</span></span>
+    </a>
+    <nav class="hidden items-center gap-1 rounded-full border border-cream-400/60 bg-cream-200/80 p-1 dark:border-charcoal-border dark:bg-charcoal-surface md:flex" data-navbar="desktop" aria-label="التنقل الرئيسي">
+      <a data-nav-link="home" class="rounded-full px-4 py-2 text-[13px] text-olive-700 hover:bg-cream-300 dark:text-cream-200 dark:hover:bg-charcoal-elevated" href="/">الرئيسية</a>
+      <a data-nav-link="products" class="rounded-full px-4 py-2 text-[13px] text-olive-700 hover:bg-cream-300 dark:text-cream-200 dark:hover:bg-charcoal-elevated" href="/products.html">المنتجات</a>
+      <a data-nav-link="comparison" class="rounded-full px-4 py-2 text-[13px] text-olive-700 hover:bg-cream-300 dark:text-cream-200 dark:hover:bg-charcoal-elevated" href="/comparison.html">المقارنة <span class="nav-count" data-count="comparison">0</span></a>
+      <a data-nav-link="favorites" class="rounded-full px-4 py-2 text-[13px] text-olive-700 hover:bg-cream-300 dark:text-cream-200 dark:hover:bg-charcoal-elevated" href="/favorites.html">المفضلة <span class="nav-count nav-count-gold" data-count="favorites">0</span></a>
+    </nav>
+    <div class="flex items-center gap-2">
+      <button class="icon-button language-toggle" id="language-toggle-btn" type="button" aria-label="Switch language" title="Switch language" dir="ltr">
+        <span class="language-current" data-language-current>AR</span>
+        <span class="material-symbols-outlined language-arrow" aria-hidden="true">arrow_forward</span>
+        <span class="language-next" data-language-next>EN</span>
+      </button>
+      <button class="icon-button" id="theme-toggle-btn" type="button" aria-label="تغيير المظهر"><span class="material-symbols-outlined text-[20px]" data-theme-icon aria-hidden="true">light_mode</span></button>
+      <span class="hidden h-9 w-9 items-center justify-center rounded-full bg-olive-600 font-semibold text-cream-50 sm:flex dark:bg-olive-400 dark:text-charcoal-bg" aria-label="الملف الشخصي"><span class="material-symbols-outlined" aria-hidden="true">person</span></span>
+      <button class="icon-button md:hidden" id="mobile-menu-trigger" type="button" aria-label="فتح قائمة التنقل" aria-expanded="false"><span class="material-symbols-outlined text-[22px]" data-menu-icon aria-hidden="true">menu</span></button>
+    </div>
+  </div>
+  <nav class="mx-4 mb-4 hidden flex-col gap-1 rounded-2xl border border-cream-400/60 bg-cream-100 p-2 shadow-lg dark:border-charcoal-border dark:bg-charcoal-surface md:hidden" id="mobile-nav-panel" aria-label="قائمة التنقل">
+    <a data-nav-link="home" class="flex items-center justify-between rounded-xl px-4 py-3 text-sm text-olive-700 dark:text-cream-200" href="/">الرئيسية</a>
+    <a data-nav-link="products" class="flex items-center justify-between rounded-xl px-4 py-3 text-sm text-olive-700 dark:text-cream-200" href="/products.html">المنتجات</a>
+    <a data-nav-link="comparison" class="flex items-center justify-between rounded-xl px-4 py-3 text-sm text-olive-700 dark:text-cream-200" href="/comparison.html">المقارنة <span class="nav-count" data-count="comparison">0</span></a>
+    <a data-nav-link="favorites" class="flex items-center justify-between rounded-xl px-4 py-3 text-sm text-olive-700 dark:text-cream-200" href="/favorites.html">المفضلة <span class="nav-count nav-count-gold" data-count="favorites">0</span></a>
+  </nav>
+</header>

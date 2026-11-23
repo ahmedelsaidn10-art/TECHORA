@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <script>try { const language = localStorage.getItem('techora-language') === 'en' ? 'en' : 'ar'; document.documentElement.lang = language; document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr'; } catch {}</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      try {
+        const savedTheme = localStorage.getItem('techora-theme');
+        const useDarkTheme = savedTheme ? savedTheme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', useDarkTheme);
+      } catch {
+        document.documentElement.classList.toggle('dark', window.matchMedia('(prefers-color-scheme: dark)').matches);
+      }
+    </script>
+    <title>تفاصيل المنتج | TECHORA</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Material+Symbols+Outlined:FILL@0..1&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/input.css" />
+  </head>
+  <body class="min-h-screen bg-cream-100 text-olive-900 antialiased selection:bg-olive-600 selection:text-white transition-colors duration-300 dark:bg-charcoal-bg dark:text-cream-100">
+    <div id="site-header"></div>
+    <main id="page-content" class="min-h-screen pt-16">
+      <section class="hidden mx-auto max-w-7xl px-5 py-16 lg:px-10" id="product-not-found">
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-olive-600 dark:text-olive-400">TECHORA</p>
+        <h1 class="mt-3 text-3xl font-extrabold text-olive-800 dark:text-cream-50">اختار منتج عشان تشوف تفاصيله</h1>
+        <p class="mt-3 max-w-xl text-olive-700 dark:text-cream-300">افتح أي منتج من الكتالوج للاطلاع على مواصفاته وصوره والمنتجات المشابهة.</p>
+        <a class="primary-button mt-6" href="/products.html">تصفّح المنتجات <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
+      </section>
+
+      <div class="hidden" id="product-details-content">
+        <section class="bg-cream-200/70 py-5 dark:bg-charcoal-surface">
+          <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 lg:px-10">
+            <nav class="flex items-center gap-2 text-xs text-olive-700 dark:text-cream-300" aria-label="Breadcrumb">
+              <a class="hover:text-olive-600" href="/">الرئيسية</a><span aria-hidden="true">/</span><a class="hover:text-olive-600" href="/products.html">المنتجات</a><span aria-hidden="true">/</span><span class="font-semibold text-olive-800 dark:text-cream-50" data-product-breadcrumb></span>
+            </nav>
+            <div class="flex flex-wrap gap-2 text-[10px] font-bold"><span class="rounded-full bg-cream-100 px-3 py-1.5 text-olive-700 dark:bg-charcoal-bg dark:text-olive-300">مواصفات موثوقة</span><span class="rounded-full bg-olive-600 px-3 py-1.5 text-white dark:bg-olive-400 dark:text-charcoal-bg">اختيار TECHORA</span></div>
+          </div>
+        </section>
+
+        <section class="mx-auto w-full max-w-7xl px-5 py-9 lg:px-10">
+          <div class="grid items-start gap-9 lg:grid-cols-12 lg:gap-12">
+            <div class="flex flex-col gap-4 lg:col-span-7">
+              <div class="group relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-cream-200 shadow-sm dark:bg-charcoal-surface">
+                <span class="absolute left-4 top-4 z-10 rounded-full bg-cream-100/90 px-3 py-1.5 text-[10px] font-bold text-olive-800 shadow-sm backdrop-blur dark:bg-charcoal-bg/90 dark:text-cream-50" data-product-badge></span>
+                <button class="icon-button absolute right-4 top-4 z-10" id="zoom-toggle-btn" type="button" aria-label="تكبير صورة المنتج"><span class="material-symbols-outlined" aria-hidden="true">fullscreen</span></button>
+                <img class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]" id="main-product-gallery-img" alt="" />
+                <span class="absolute bottom-4 right-4 rounded-full bg-cream-100/85 px-3 py-1 text-[10px] text-olive-800 backdrop-blur dark:bg-charcoal-bg/85 dark:text-cream-50" id="gallery-angle-caption"></span>
+              </div>
+              <div class="grid grid-cols-4 gap-3" id="gallery-thumbnails" aria-label="معرض صور المنتج"></div>
+            </div>
+
+            <div class="flex flex-col lg:col-span-5">
+              <span class="w-fit rounded-md bg-cream-200 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-olive-700 dark:bg-charcoal-elevated dark:text-olive-300" data-product-brand></span>
+              <p class="mt-5 text-xs font-semibold uppercase tracking-[0.16em] text-olive-600 dark:text-olive-400" data-product-category></p>
+              <h1 class="mt-2 text-3xl font-extrabold leading-tight tracking-tight text-olive-800 sm:text-4xl dark:text-cream-50" id="main-heading" data-product-name></h1>
+              <a class="mt-4 flex w-fit items-center gap-2 text-sm text-olive-700 hover:text-olive-600 dark:text-cream-300" href="#reviews-anchor"><span class="material-symbols-outlined text-base text-gold-light" aria-hidden="true">star</span><strong data-product-rating></strong><span>(<span data-product-review-count></span> تقييم)</span><span class="underline underline-offset-2">اقرأ آراء العملاء</span></a>
+              <p class="mt-5 text-sm leading-7 text-olive-700 dark:text-cream-300" data-product-summary></p>
+              <div class="mt-5 flex flex-wrap gap-2" id="quick-specs"></div>
+              <div class="mt-7 border-y border-cream-400/70 py-5 dark:border-charcoal-border"><p class="text-xs text-olive-700 dark:text-cream-300">سعر المنتج</p><p class="mt-1 text-3xl font-extrabold text-olive-800 dark:text-cream-50" data-product-price></p><p class="mt-1 text-xs text-olive-700 dark:text-cream-300">الأسعار المعروضة تجريبية وقد تتغير.</p></div>
+              <div class="mt-5 grid grid-cols-2 gap-3">
+                <button class="primary-button w-full" id="favorite-toggle-action" type="button" aria-pressed="false"><span class="material-symbols-outlined" data-favorite-icon aria-hidden="true">favorite</span><span data-favorite-text>أضف للمفضلة</span></button>
+                <button class="secondary-button w-full" id="compare-toggle-action" type="button" aria-pressed="false"><span class="material-symbols-outlined" data-compare-icon aria-hidden="true">compare_arrows</span><span data-compare-text>أضف للمقارنة</span></button>
+              </div>
+              <button class="mt-4 inline-flex items-center gap-2 text-right text-sm font-semibold text-olive-700 hover:text-olive-600 dark:text-olive-300" data-open-ai type="button"><span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>اسأل مساعد TECHORA عن المنتج</button>
+              <div class="mt-6 rounded-xl border border-cream-400/70 bg-cream-200/70 p-4 text-xs leading-5 text-olive-700 dark:border-charcoal-border dark:bg-charcoal-surface dark:text-cream-300"><strong class="text-olive-800 dark:text-cream-50">معلومات واضحة عن المنتج</strong><p class="mt-1">يساعدك TECHORA على استكشاف المواصفات ومقارنة الأجهزة، لكنه لا يبيع المنتجات ولا يستقبل الطلبات.</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="border-y border-cream-400/60 bg-cream-50 py-14 dark:border-charcoal-border dark:bg-[#181d17]" id="specifications">
+          <div class="mx-auto max-w-7xl px-5 lg:px-10"><div class="mb-8"><p class="text-[10px] font-bold text-olive-600 dark:text-olive-400">المواصفات</p><h2 class="mt-2 text-2xl font-extrabold text-olive-800 sm:text-3xl dark:text-cream-50">المواصفات التقنية كاملة</h2><p class="mt-2 text-sm text-olive-700 dark:text-cream-300">نظرة واضحة على أهم المميزات ومكونات الجهاز.</p></div><div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" id="specification-grid"></div></div>
+        </section>
+
+        <section class="mx-auto max-w-7xl px-5 py-14 lg:px-10"><div class="mb-8"><p class="text-[10px] font-bold text-olive-600 dark:text-olive-400">تفاصيل بتصميم مدروس</p><h2 class="mt-2 text-2xl font-extrabold text-olive-800 sm:text-3xl dark:text-cream-50">نظرة أقرب على التفاصيل</h2></div><div class="flex flex-col gap-6" id="editorial-stories"></div></section>
+
+        <section class="border-y border-cream-400/60 bg-cream-50 py-14 dark:border-charcoal-border dark:bg-[#181d17]"><div class="mx-auto max-w-7xl px-5 lg:px-10"><div class="mb-8"><p class="text-[10px] font-bold text-olive-600 dark:text-olive-400">أبرز المميزات</p><h2 class="mt-2 text-2xl font-extrabold text-olive-800 sm:text-3xl dark:text-cream-50">إيه اللي بيميزه؟</h2></div><div class="grid gap-4 md:grid-cols-3" id="product-highlights"></div></div></section>
+
+        <section class="bg-cream-100 py-14 dark:bg-charcoal-bg" id="reviews-anchor"><div class="mx-auto max-w-7xl px-5 lg:px-10">
+          <div class="mb-8"><p class="text-[10px] font-bold text-olive-600 dark:text-olive-400">آراء تجريبية</p><h2 class="mt-2 text-2xl font-extrabold text-olive-800 sm:text-3xl dark:text-cream-50">تقييمات وآراء المستخدمين</h2><p class="mt-2 text-xs text-olive-700 dark:text-cream-300">المحتوى المعروض للتصميم فقط، وليس مراجعات موثقة من عملاء.</p></div>
+          <div class="grid gap-5 lg:grid-cols-3"><article class="flex flex-col items-center justify-center rounded-2xl bg-cream-200 p-6 text-center dark:bg-charcoal-surface"><strong class="text-5xl font-extrabold text-olive-800 dark:text-cream-50" data-review-average></strong><span class="mt-2 text-gold-light" aria-label="التقييم من خمس نجوم">★★★★★</span><p class="mt-2 text-xs text-olive-700 dark:text-cream-300"><span data-review-total></span> تقييم تجريبي</p></article><div class="rounded-2xl bg-cream-200 p-6 dark:bg-charcoal-surface lg:col-span-2"><h3 class="mb-4 font-bold text-olive-800 dark:text-cream-50">توزيع التقييمات</h3><div class="space-y-3" id="rating-distribution"></div></div></div>
+          <div class="mt-5 grid gap-4 md:grid-cols-3" id="product-reviews"></div>
+        </div></section>
+
+        <section class="border-t border-cream-400/60 bg-cream-50 py-14 dark:border-charcoal-border dark:bg-[#181d17]"><div class="mx-auto max-w-7xl px-5 lg:px-10"><div class="mb-8 flex flex-wrap items-end justify-between gap-4"><div><p class="text-[10px] font-bold text-olive-600 dark:text-olive-400">كمّل استكشافك</p><h2 class="mt-2 text-2xl font-extrabold text-olive-800 sm:text-3xl dark:text-cream-50">منتجات ممكن تعجبك</h2></div><a class="text-sm font-bold text-olive-700 hover:text-olive-600 dark:text-olive-300" href="/products.html">عرض كل المنتجات <span aria-hidden="true">←</span></a></div><div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4" id="related-products-grid"></div></div></section>
+
+        <section class="bg-cream-100 px-5 py-12 dark:bg-charcoal-bg"><div class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-5 rounded-3xl bg-gradient-to-r from-olive-800 to-olive-600 p-7 shadow-xl sm:flex-row sm:items-center sm:p-10"><div><p class="text-xs font-bold text-olive-200">محتاج رأي تاني؟</p><h2 class="mt-2 text-2xl font-extrabold text-cream-50">اختار الجهاز المناسب لاحتياجاتك</h2><p class="mt-2 max-w-xl text-sm text-cream-100/85">اسأل مساعد TECHORA عن المنتج أو استكشف جهاز تاني.</p></div><button class="secondary-button shrink-0" data-open-ai type="button"><span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>اسأل المساعد</button></div></section>
+      </div>
+    </main>
+
+    <div class="fixed inset-0 z-[60] hidden items-center justify-center bg-charcoal-bg/80 p-5 backdrop-blur-sm" id="gallery-zoom-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="صورة المنتج بالحجم الكامل">
+      <button class="icon-button absolute right-5 top-5" id="close-gallery-zoom" type="button" aria-label="إغلاق الصورة المكبرة"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
+      <img class="max-h-[85vh] max-w-full rounded-xl object-contain shadow-2xl" id="gallery-zoom-image" alt="" />
+    </div>
+    <div id="site-footer"></div>
+    <div id="global-ai-chat"></div>
+
+    <template id="gallery-thumb-template"><button class="group relative aspect-video overflow-hidden rounded-xl bg-cream-200 ring-1 ring-cream-400 transition hover:ring-olive-600 focus:outline-none focus:ring-2 focus:ring-olive-600 dark:bg-charcoal-surface dark:ring-charcoal-border" type="button"><img class="h-full w-full object-cover transition group-hover:scale-105" data-thumb-image alt="" /><span class="sr-only" data-thumb-label></span></button></template>
+    <template id="spec-card-template"><article class="rounded-2xl border border-cream-400/70 bg-cream-100 p-5 shadow-sm dark:border-charcoal-border dark:bg-charcoal-surface"><div class="mb-4 flex items-center gap-3"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-olive-600/10 text-olive-700 dark:bg-olive-400/15 dark:text-olive-300" data-spec-icon></span><h3 class="font-bold text-olive-800 dark:text-cream-50" data-spec-title></h3></div><dl class="space-y-3" data-spec-items></dl></article></template>
+    <template id="spec-row-template"><div class="flex items-start justify-between gap-3 border-t border-cream-400/60 pt-3 text-xs dark:border-charcoal-border"><dt class="text-olive-700 dark:text-cream-300" data-spec-label></dt><dd class="max-w-[60%] text-right font-semibold text-olive-800 dark:text-cream-100" data-spec-value></dd></div></template>
+    <template id="story-template"><article class="grid overflow-hidden rounded-2xl border border-cream-400/70 bg-cream-200 shadow-sm dark:border-charcoal-border dark:bg-charcoal-surface md:grid-cols-2"><div class="min-h-56 bg-cream-300 dark:bg-charcoal-bg"><img class="h-full w-full object-cover" data-story-image alt="" loading="lazy" /></div><div class="flex flex-col justify-center p-6 sm:p-9"><span class="text-[10px] font-bold uppercase tracking-[0.16em] text-olive-600 dark:text-olive-400" data-story-label></span><h3 class="mt-3 text-xl font-extrabold text-olive-800 dark:text-cream-50" data-story-title></h3><p class="mt-3 text-sm leading-7 text-olive-700 dark:text-cream-300" data-story-text></p></div></article></template>
+    <template id="highlight-template"><article class="rounded-2xl border border-cream-400/60 bg-cream-200 p-5 dark:border-charcoal-border dark:bg-charcoal-surface"><span class="material-symbols-outlined text-2xl text-olive-600 dark:text-olive-400" aria-hidden="true">verified</span><p class="mt-3 font-bold text-olive-800 dark:text-cream-50" data-highlight-text></p></article></template>
+    <template id="review-template"><article class="rounded-2xl border border-cream-400/60 bg-cream-200 p-5 dark:border-charcoal-border dark:bg-charcoal-surface"><div class="flex items-center justify-between gap-3"><span class="font-bold text-olive-800 dark:text-cream-50" data-review-name></span><span class="text-sm text-gold-light" aria-label="خمس نجوم">★★★★★</span></div><h3 class="mt-4 text-sm font-bold text-olive-800 dark:text-cream-50" data-review-title></h3><p class="mt-2 text-xs leading-6 text-olive-700 dark:text-cream-300" data-review-text></p><p class="mt-4 text-[10px] font-semibold text-olive-600 dark:text-olive-400">مراجعة تجريبية</p></article></template>
+    <template id="rating-row-template"><div class="flex items-center gap-3 text-xs text-olive-700 dark:text-cream-300"><span class="w-10 shrink-0" data-rating-label></span><div class="h-2 flex-1 overflow-hidden rounded-full bg-cream-400/70 dark:bg-charcoal-elevated"><span class="block h-full rounded-full bg-olive-600 dark:bg-olive-400" data-rating-bar></span></div><span class="w-10 text-right" data-rating-value></span></div></template>
+    <script type="module" src="/js/main.js"></script>
+  </body>
+</html>

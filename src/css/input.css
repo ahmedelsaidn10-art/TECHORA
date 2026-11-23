@@ -1,0 +1,32 @@
+﻿@import "tailwindcss";
+@import "./style.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Noto Sans Arabic", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-body-md: "Noto Sans Arabic", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display-hero: "Noto Sans Arabic", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --color-olive-50: #f5f7ee;
+  --color-olive-100: #e7ecdb;
+  --color-olive-200: #d2ddc0;
+  --color-olive-300: #b6c99f;
+  --color-olive-400: #a3b18a;
+  --color-olive-500: #7f8e5b;
+  --color-olive-600: #606c38;
+  --color-olive-700: #475328;
+  --color-olive-800: #283618;
+  --color-olive-900: #1a2310;
+  --color-cream-50: #fffefa;
+  --color-cream-100: #fefae0;
+  --color-cream-200: #f5f1e6;
+  --color-cream-300: #ebe5d3;
+  --color-cream-400: #e2dcb8;
+  --color-cream-500: #d5cda5;
+  --color-gold-light: #bc9a52;
+  --color-gold-dark: #d4b56a;
+  --color-charcoal-bg: #1c211b;
+  --color-charcoal-surface: #292f26;
+  --color-charcoal-elevated: #343b31;
+  --color-charcoal-border: #3d473a;
+}
