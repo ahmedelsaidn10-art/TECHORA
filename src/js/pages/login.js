@@ -7,6 +7,7 @@ import { updateNavigationCounts } from '../../components/js/product-card.js';
 import { isValidEmail, isValidPassword } from '../utils/validation.js';
 import { resendEmailCode, signIn } from '../services/auth.service.js';
 import { localizedApiError } from '../services/api.service.js';
+import { setButtonLoading } from '../utils/loading.js';
 
 document.querySelector('#site-header').innerHTML = renderNavbar('login');
 document.querySelector('#site-footer').innerHTML = renderFooter();
@@ -81,7 +82,7 @@ document.querySelector('#send-login-otp')?.addEventListener('click', async (even
   const message = !email ? messages.emailRequired : !isValidEmail(email) ? messages.emailInvalid : '';
   setFieldError(emailInput, emailError, message);
   if (message) { emailInput.focus(); return; }
-  button.disabled = true;
+  const stopLoading = setButtonLoading(button, document.documentElement.lang === 'en' ? 'Sending…' : '\u062c\u0627\u0631\u064d \u0627\u0644\u0625\u0631\u0633\u0627\u0644…');
   feedback.classList.add('hidden');
   try {
     await resendEmailCode(email);
@@ -89,7 +90,7 @@ document.querySelector('#send-login-otp')?.addEventListener('click', async (even
   } catch (error) {
     feedback.textContent = localizedApiError(error);
     feedback.classList.remove('hidden');
-  } finally { button.disabled = false; }
+  } finally { stopLoading(); }
 });
 
 passwordInput?.addEventListener('input', () => {
@@ -126,12 +127,12 @@ form?.addEventListener('submit', async (event) => {
   }
 
   const submitButton = form.querySelector('[type=submit]');
-  submitButton.disabled = true;
+  const stopLoading = setButtonLoading(submitButton, document.documentElement.lang === 'en' ? 'Signing in…' : '\u062c\u0627\u0631\u064d \u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644…');
   try {
     await signIn({ email, password });
     window.location.href = returnTo;
   } catch (error) {
     feedback.textContent = localizedApiError(error);
     feedback.classList.remove('hidden');
-  } finally { submitButton.disabled = false; }
+  } finally { stopLoading(); }
 });

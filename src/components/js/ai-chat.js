@@ -1,4 +1,5 @@
 import aiChatTemplate from '../html/ai-chat.html?raw';
+import { setButtonLoading } from '../../js/utils/loading.js';
 
 export function renderAiChat() {
   return aiChatTemplate;
@@ -156,7 +157,8 @@ export function initAiChat() {
     addMessage('user', message);
     input.value = '';
     input.disabled = true;
-    form.querySelector('button[type="submit"]').disabled = true;
+    const submitButton = form.querySelector('button[type="submit"]');
+    const stopLoading = setButtonLoading(submitButton, isEnglish() ? 'Thinking\u2026' : '\u062c\u0627\u0631\u064d \u0627\u0644\u062a\u0641\u0643\u064a\u0631\u2026');
     if (status) status.textContent = isEnglish() ? 'TECHORA is thinking…' : 'مساعد TECHORA بيفكر…';
 
     const history = [...messages.querySelectorAll('.chat-message-user, .chat-message-assistant')]
@@ -204,7 +206,7 @@ export function initAiChat() {
         : 'محصلش اتصال بالمساعد. اتأكد إن المشروع شغال وجرب تاني.'));
     } finally {
       input.disabled = false;
-      form.querySelector('button[type="submit"]').disabled = false;
+      stopLoading();
       if (status) status.textContent = '';
       input.focus();
     }

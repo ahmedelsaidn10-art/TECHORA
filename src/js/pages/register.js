@@ -7,6 +7,7 @@ import { updateNavigationCounts } from '../../components/js/product-card.js';
 import { isValidEmail, isValidName, isValidPassword, passwordsMatch } from '../utils/validation.js';
 import { registerAccount } from '../services/auth.service.js';
 import { localizedApiError } from '../services/api.service.js';
+import { setButtonLoading } from '../utils/loading.js';
 
 document.querySelector('#site-header').innerHTML = renderNavbar();
 document.querySelector('#site-footer').innerHTML = renderFooter();
@@ -134,7 +135,7 @@ form.addEventListener('submit', async (event) => {
   }
 
   const submitButton = form.querySelector('[type=submit]');
-  submitButton.disabled = true;
+  const stopLoading = setButtonLoading(submitButton, document.documentElement.lang === 'en' ? 'Creating account…' : '\u062c\u0627\u0631\u064d \u0625\u0646\u0634\u0627\u0621 \u0627\u0644\u062d\u0633\u0627\u0628…');
   feedback.classList.add('hidden');
   try {
     await registerAccount({ name, email, password });
@@ -142,5 +143,5 @@ form.addEventListener('submit', async (event) => {
   } catch (error) {
     feedback.textContent = localizedApiError(error);
     feedback.classList.remove('hidden');
-  } finally { submitButton.disabled = false; }
+  } finally { stopLoading(); }
 });

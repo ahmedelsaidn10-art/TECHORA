@@ -6,6 +6,7 @@ import { updateNavigationCounts, showComparisonLimitNotice } from '../../compone
 import { redirectToLogin } from '../services/auth.service.js';
 import { localizedApiError } from '../services/api.service.js';
 import { showLoadingState } from '../utils/loading.js';
+import { setButtonLoading } from '../utils/loading.js';
 
 const state = {
   products: [],
@@ -109,12 +110,15 @@ function bindControls() {
       const product = state.products.find((item) => String(item.id) === removeButton.dataset.productId);
       if (!product || !await confirmFavoriteRemoval(product.name)) return;
 
+      const stopLoading = setButtonLoading(removeButton, document.documentElement.lang === 'en' ? 'Removing…' : '\u062c\u0627\u0631\u064d \u0627\u0644\u0625\u0632\u0627\u0644\u0629…');
       try {
         await removeFavorite(product.id);
         state.products = state.products.filter((item) => String(item.id) !== String(product.id));
       } catch (error) {
         if (redirectToLogin(error, '/favorites.html')) return;
         state.loadError = localizedApiError(error);
+      } finally {
+        stopLoading();
       }
       render();
       return;

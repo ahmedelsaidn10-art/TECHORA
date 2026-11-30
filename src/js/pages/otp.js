@@ -6,6 +6,7 @@ import { renderAiChat, initAiChat } from '../../components/js/ai-chat.js';
 import { updateNavigationCounts } from '../../components/js/product-card.js';
 import { resendEmailCode, verifyEmailCode } from '../services/auth.service.js';
 import { localizedApiError } from '../services/api.service.js';
+import { setButtonLoading } from '../utils/loading.js';
 
 const email = new URLSearchParams(window.location.search).get('email') || '';
 const requestedReturn = new URLSearchParams(window.location.search).get('return');
@@ -36,7 +37,7 @@ codeInput.addEventListener('input', () => {
 
 document.querySelector('#resend-otp').addEventListener('click', async (event) => {
   const button = event.currentTarget;
-  button.disabled = true;
+  const stopLoading = setButtonLoading(button, document.documentElement.lang === 'en' ? 'Sending…' : '\u062c\u0627\u0631\u064d \u0627\u0644\u0625\u0631\u0633\u0627\u0644…');
   feedback.classList.add('hidden');
   try {
     await resendEmailCode(email);
@@ -45,7 +46,7 @@ document.querySelector('#resend-otp').addEventListener('click', async (event) =>
   } catch (error) {
     feedback.textContent = localizedApiError(error);
     feedback.classList.remove('hidden');
-  } finally { button.disabled = false; }
+  } finally { stopLoading(); }
 });
 
 form.addEventListener('submit', async (event) => {
@@ -59,12 +60,12 @@ form.addEventListener('submit', async (event) => {
     return;
   }
   const button = form.querySelector('[type=submit]');
-  button.disabled = true;
+  const stopLoading = setButtonLoading(button, document.documentElement.lang === 'en' ? 'Verifying…' : '\u062c\u0627\u0631\u064d \u0627\u0644\u062a\u0623\u0643\u064a\u062f…');
   try {
     await verifyEmailCode({ email, code: codeInput.value });
     window.location.href = `/login.html?verified=1&return=${encodeURIComponent(returnTo)}`;
   } catch (error) {
     feedback.textContent = localizedApiError(error);
     feedback.classList.remove('hidden');
-  } finally { button.disabled = false; }
+  } finally { stopLoading(); }
 });

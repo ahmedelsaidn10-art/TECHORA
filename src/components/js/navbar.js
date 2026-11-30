@@ -1,4 +1,5 @@
 import { getCurrentUser, signOut } from '../../js/services/auth.service.js';
+import { setButtonLoading } from '../../js/utils/loading.js';
 
 import navbarTemplate from '../html/navbar.html?raw';
 
@@ -19,11 +20,14 @@ export function initNavbar() {
       link.textContent = document.documentElement.lang === 'en' ? 'Sign out' : '\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062e\u0631\u0648\u062c';
       link.addEventListener('click', async (event) => {
         event.preventDefault();
+        const stopLoading = setButtonLoading(link, document.documentElement.lang === 'en' ? 'Signing out…' : '\u062c\u0627\u0631\u064d \u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062e\u0631\u0648\u062c…');
         try {
           await signOut();
           window.location.reload();
         } catch {
           // Keep the current page open if the backend cannot end the session.
+        } finally {
+          stopLoading();
         }
       });
     });
