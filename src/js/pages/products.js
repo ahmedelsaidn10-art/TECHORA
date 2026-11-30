@@ -1,63 +1,83 @@
-import { getProducts } from '../services/products.service.js';
+import { getProductsPage, PRODUCTS_PAGE_SIZE } from '../services/products.service.js';
 import { localizedApiError } from '../services/api.service.js';
 import { bindProductCards, renderProductCard } from '../../components/js/product-card.js';
 import { showLoadingState } from '../utils/loading.js';
 
-const pageSize = 6;
-const state = { products: [], category: 'all', search: '', brands: [], min: 0, max: 0, priceLimit: 0, sort: 'recommended', page: 1, loadError: '' };
-const categoryNames = { Laptops: 'لابتوبات', Smartphones: 'هواتف ذكية', Tablets: 'أجهزة لوحية', Headphones: 'سماعات', Monitors: 'شاشات' };
-let categoryItems = [{ name: '\u0643\u0644 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a', id: 'all' }];
+const state = {
+  products: [],
+  filters: { categories: [], brands: [], minPrice: 0, maxPrice: 0 },
+  category: 'all',
+  search: '',
+  brands: [],
+  min: 0,
+  max: 0,
+  sort: 'recommended',
+  page: 1,
+  pageCount: 1,
+  total: 0,
+  priceLimit: 0,
+  loadError: '',
+  requestId: 0,
+};
+let categoryItems = [];
+let searchTimer;
 const formatPrice = (price) => new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-EG' : 'ar-EG').format(price);
+const isEnglish = () => document.documentElement.lang === 'en';
+const text = (english, arabic) => isEnglish() ? english : arabic;
 
 function renderFilters() {
-  const categories = [...new Set(state.products.map(({ category }) => category).filter(Boolean))];
-  categoryItems = [{ name: document.documentElement.lang === 'en' ? 'All products' : '\u0643\u0644 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a', id: 'all' }, ...categories.map((name) => ({ name: document.documentElement.lang === 'en' ? name : categoryNames[name] || name, id: name.toLowerCase() }))];
-  const pills = document.querySelector('#category-pills');
-  pills.innerHTML = categoryItems.map(({ id, name }) => `<button class="filter-chip category-pill ${state.category === id ? 'is-selected' : ''}" data-category="${id}" type="button" aria-pressed="${state.category === id}">${name}</button>`).join('');
+  categoryItems = [
+    { name: text('All products', 'كل المنتجات'), id: 'all', value: '' },
+    ...state.filters.categories.map((name) => ({ name, id: name.toLowerCase(), value: name })),
+  ];
+  const categoryMarkup = (device) => categoryItems.map(({ id, name }) => (
+    `<label class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-sm text-olive-700 hover:bg-cream-300 dark:text-cream-200 dark:hover:bg-charcoal-elevated"><input class="accent-olive-600" type="radio" name="${device}-category" value="${id}" ${state.category === id ? 'checked' : ''}>${name}</label>`
+  )).join('');
+
+  document.querySelector('#category-pills').innerHTML = categoryItems.map(({ id, name }) => (
+    `<button class="filter-chip category-pill ${state.category === id ? 'is-selected' : ''}" data-category="${id}" type="button" aria-pressed="${state.category === id}">${name}</button>`
+  )).join('');
+  document.querySelector('#desktop-category-filters').innerHTML = categoryMarkup('desktop');
+  document.querySelector('#mobile-category-filters').innerHTML = categoryMarkup('mobile');
 
   ['desktop', 'mobile'].forEach((device) => {
-    const container = document.querySelector(`#${device}-category-filters`);
-    container.innerHTML = categoryItems.map(({ id, name }) => `<label class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-sm text-olive-700 hover:bg-cream-300 dark:text-cream-200 dark:hover:bg-charcoal-elevated"><input class="accent-olive-600" type="radio" name="${device}-category" value="${id}" ${state.category === id ? 'checked' : ''}>${name}</label>`).join('');
-  });
-
-  const brands = [...new Set(state.products.map(({ brand }) => brand))].sort();
-  ['desktop', 'mobile'].forEach((device) => {
-    const container = document.querySelector(`#${device}-brand-filters`);
-    container.innerHTML = brands.map((brand) => `<label class="${device === 'mobile' ? 'rounded-full border border-cream-400 px-3 py-2 text-xs dark:border-charcoal-border' : 'flex items-center gap-2 py-1 text-sm'} text-olive-700 dark:text-cream-200"><input class="accent-olive-600" type="checkbox" data-brand-filter value="${brand}" ${state.brands.includes(brand) ? 'checked' : ''}>${brand}</label>`).join('');
+    document.querySelector(`#${device}-brand-filters`).innerHTML = state.filters.brands.map((brand) => (
+      `<label class="${device === 'mobile' ? 'rounded-full border border-cream-400 px-3 py-2 text-xs dark:border-charcoal-border' : 'flex items-center gap-2 py-1 text-sm'} text-olive-700 dark:text-cream-200"><input class="accent-olive-600" type="checkbox" data-brand-filter value="${brand}" ${state.brands.includes(brand) ? 'checked' : ''}>${brand}</label>`
+    )).join('');
   });
 }
 
-function filteredProducts() {
-  const result = state.products.filter((product) => {
-    const query = state.search.toLowerCase();
-    return (state.category === 'all' || String(product.category).toLowerCase() === state.category)
-      && (!query || `${product.name} ${product.brand} ${product.specs}`.toLowerCase().includes(query))
-      && (!state.brands.length || state.brands.includes(product.brand))
-      && product.price >= state.min && product.price <= state.max;
-  });
-
-  const sorters = {
-    'price-asc': (a, b) => a.price - b.price,
-    'price-desc': (a, b) => b.price - a.price,
-    rating: (a, b) => b.rating - a.rating,
-    newest: (a, b) => state.products.indexOf(b) - state.products.indexOf(a),
-  };
-  return sorters[state.sort] ? result.sort(sorters[state.sort]) : result;
-}
-
-function renderPagination(pageCount) {
+function renderPagination() {
   const nav = document.querySelector('#catalog-pagination');
-  if (pageCount < 2) { nav.innerHTML = ''; return; }
-  nav.innerHTML = `<button class="secondary-button !py-2" data-page="${state.page - 1}" ${state.page === 1 ? 'disabled' : ''} type="button">السابق</button><span class="text-sm text-olive-700 dark:text-cream-200">صفحة ${state.page} من ${pageCount}</span><button class="secondary-button !py-2" data-page="${state.page + 1}" ${state.page === pageCount ? 'disabled' : ''} type="button">التالي</button>`;
+  if (state.pageCount < 2) { nav.innerHTML = ''; return; }
+  nav.innerHTML = `<button class="secondary-button !py-2" data-page="${state.page - 1}" ${state.page === 1 ? 'disabled' : ''} type="button">${text('Previous', 'السابق')}</button><span class="text-sm text-olive-700 dark:text-cream-200">${text('Page', 'صفحة')} ${state.page} ${text('of', 'من')} ${state.pageCount}</span><button class="secondary-button !py-2" data-page="${state.page + 1}" ${state.page === state.pageCount ? 'disabled' : ''} type="button">${text('Next', 'التالي')}</button>`;
+}
+
+function renderActiveChips() {
+  const chips = [];
+  if (state.category !== 'all') chips.push([categoryItems.find(({ id }) => id === state.category)?.name || state.category, () => { state.category = 'all'; }]);
+  state.brands.forEach((brand) => chips.push([brand, () => { state.brands = state.brands.filter((item) => item !== brand); }]));
+  if (state.search) chips.push([`${text('Search:', 'بحث:')} ${state.search}`, () => { state.search = ''; }]);
+  if (state.min > state.filters.minPrice || state.max < state.priceLimit) {
+    chips.push([`${formatPrice(state.min)}–${formatPrice(state.max)} ${text('EGP', 'جنيه')}`, () => { state.min = state.filters.minPrice; state.max = state.priceLimit; }]);
+  }
+  const container = document.querySelector('#active-filter-chips-container');
+  container.innerHTML = chips.map(([label], index) => `<button class="filter-chip" data-remove-chip="${index}" type="button">${label} <span aria-hidden="true">×</span></button>`).join('');
+  container.querySelectorAll('[data-remove-chip]').forEach((button) => button.addEventListener('click', () => {
+    chips[button.dataset.removeChip][1]();
+    syncInputs();
+    renderFilters();
+    void loadProducts(1);
+  }));
 }
 
 function render() {
   const grid = document.querySelector('#products-catalog-grid');
+  const emptyState = document.querySelector('#no-products-empty-state');
   if (state.loadError) {
     grid.replaceChildren();
-    const emptyState = document.querySelector('#no-products-empty-state');
     emptyState.classList.remove('hidden');
-    emptyState.querySelector('h2').textContent = document.documentElement.lang === 'en' ? 'Products could not be loaded' : '\u062a\u0639\u0630\u0631 \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a';
+    emptyState.querySelector('h2').textContent = text('Products could not be loaded', 'تعذر تحميل المنتجات');
     emptyState.querySelector('p').textContent = state.loadError;
     emptyState.querySelector('button').classList.add('hidden');
     document.querySelector('#header-product-count').textContent = '0';
@@ -65,43 +85,40 @@ function render() {
     document.querySelector('#catalog-pagination').classList.add('hidden');
     return;
   }
-  const result = filteredProducts();
-  const pageCount = Math.max(1, Math.ceil(result.length / pageSize));
-  state.page = Math.min(state.page, pageCount);
-  const start = (state.page - 1) * pageSize;
-  const visible = result.slice(start, start + pageSize);
-  grid.innerHTML = visible.map((product) => renderProductCard(product, 'EGP')).join('');
+
+  grid.innerHTML = state.products.map((product) => renderProductCard(product, 'EGP')).join('');
   bindProductCards(grid);
-  document.querySelector('#header-product-count').textContent = result.length;
-  document.querySelector('#results-count-text').textContent = `عرض ${result.length ? start + 1 : 0}–${Math.min(start + pageSize, result.length)} من ${result.length} منتج`;
-  document.querySelector('#no-products-empty-state').classList.toggle('hidden', result.length > 0);
-  document.querySelector('#catalog-pagination').classList.toggle('hidden', result.length === 0);
-  document.querySelector('#catalog-pagination').classList.toggle('flex', result.length > 0);
-  renderPagination(pageCount);
+  document.querySelector('#header-product-count').textContent = String(state.total);
+  const first = state.total ? (state.page - 1) * PRODUCTS_PAGE_SIZE + 1 : 0;
+  const last = Math.min(state.page * PRODUCTS_PAGE_SIZE, state.total);
+  document.querySelector('#results-count-text').textContent = `${text('Showing', 'عرض')} ${first}–${last} ${text('of', 'من')} ${state.total} ${text('products', 'منتج')}`;
+  emptyState.classList.toggle('hidden', state.total > 0);
+  if (!state.total) {
+    emptyState.querySelector('h2').textContent = text('No products found', 'مفيش منتجات');
+    emptyState.querySelector('p').textContent = text('Try changing your search or filters.', 'جرّب تغيّر البحث أو الفلاتر.');
+    emptyState.querySelector('button').classList.remove('hidden');
+  }
+  document.querySelector('#catalog-pagination').classList.toggle('hidden', state.total === 0 || state.pageCount < 2);
+  document.querySelector('#catalog-pagination').classList.toggle('flex', state.total > 0 && state.pageCount > 1);
+  renderPagination();
   renderActiveChips();
 }
 
-function renderActiveChips() {
-  const chips = [];
-  if (state.category !== 'all') chips.push([categoryItems.find(({ id }) => id === state.category)?.name || state.category, () => { state.category = 'all'; }]);
-  state.brands.forEach((brand) => chips.push([brand, () => { state.brands = state.brands.filter((item) => item !== brand); }]));
-  if (state.search) chips.push([`بحث: ${state.search}`, () => { state.search = ''; document.querySelector('#product-search-input').value = ''; }]);
-  if (state.min > 0 || state.max < state.priceLimit) chips.push([`${formatPrice(state.min)}–${formatPrice(state.max)} جنيه`, () => { state.min = 0; state.max = state.priceLimit; }]);
-  const container = document.querySelector('#active-filter-chips-container');
-  container.innerHTML = chips.map(([label], index) => `<button class="filter-chip" data-remove-chip="${index}" type="button">${label} <span aria-hidden="true">×</span></button>`).join('');
-  container.querySelectorAll('[data-remove-chip]').forEach((button) => button.addEventListener('click', () => { chips[button.dataset.removeChip][1](); syncInputs(); renderFilters(); render(); }));
-}
-
 function syncInputs() {
+  document.querySelector('#price-min-input').min = state.filters.minPrice;
+  document.querySelector('#price-min-input').max = state.priceLimit;
   document.querySelector('#price-min-input').value = state.min;
+  document.querySelector('#price-max-input').min = state.filters.minPrice;
   document.querySelector('#price-max-input').max = state.priceLimit;
-  document.querySelector('#price-range-slider').max = state.priceLimit;
-  document.querySelector('#mobile-price-slider').max = state.priceLimit;
-  const priceLimitLabel = document.querySelector('#price-range-slider').nextElementSibling?.querySelector('span:last-child');
-  if (priceLimitLabel) priceLimitLabel.textContent = `${formatPrice(state.priceLimit)} ${document.documentElement.lang === 'en' ? 'EGP' : '\u062c\u0646\u064a\u0647'}`;
   document.querySelector('#price-max-input').value = state.max;
+  document.querySelector('#price-range-slider').min = state.filters.minPrice;
+  document.querySelector('#price-range-slider').max = state.priceLimit;
   document.querySelector('#price-range-slider').value = state.max;
+  document.querySelector('#mobile-price-slider').min = state.filters.minPrice;
+  document.querySelector('#mobile-price-slider').max = state.priceLimit;
   document.querySelector('#mobile-price-slider').value = state.max;
+  const priceLimitLabel = document.querySelector('#price-range-slider').nextElementSibling?.querySelector('span:last-child');
+  if (priceLimitLabel) priceLimitLabel.textContent = `${formatPrice(state.priceLimit)} ${text('EGP', 'جنيه')}`;
   document.querySelector('#mobile-price-val').textContent = formatPrice(state.max);
   document.querySelector('#sort-select').value = state.sort;
   document.querySelector('#product-search-input').value = state.search;
@@ -110,26 +127,70 @@ function syncInputs() {
   document.querySelectorAll('input[type="radio"][name$="-category"]').forEach((input) => { input.checked = input.value === state.category; });
 }
 
+async function loadProducts(page = 1, includeFilters = false) {
+  const requestId = ++state.requestId;
+  const grid = document.querySelector('#products-catalog-grid');
+  const stopLoading = showLoadingState(grid, text('Loading products…', 'جارٍ تحميل المنتجات…'));
+  state.loadError = '';
+  try {
+    const category = categoryItems.find(({ id }) => id === state.category)?.value || '';
+    const result = await getProductsPage({
+      page,
+      limit: PRODUCTS_PAGE_SIZE,
+      search: state.search,
+      category,
+      brands: state.brands,
+      minPrice: includeFilters ? undefined : state.min,
+      maxPrice: includeFilters ? undefined : state.max,
+      sort: state.sort,
+      includeFilters,
+    });
+    if (requestId !== state.requestId) return;
+    state.products = result.products;
+    state.total = Number(result.pagination?.total) || 0;
+    state.page = Number(result.pagination?.page) || page;
+    state.pageCount = Math.max(1, Number(result.pagination?.pages) || 1);
+    if (result.filters) {
+      state.filters = result.filters;
+      state.priceLimit = Number(result.filters.maxPrice) || 0;
+      if (includeFilters) {
+        state.min = Number(result.filters.minPrice) || 0;
+        state.max = state.priceLimit;
+      }
+    }
+  } catch (error) {
+    if (requestId === state.requestId) state.loadError = localizedApiError(error);
+  } finally {
+    stopLoading();
+    if (requestId === state.requestId) {
+      renderFilters();
+      syncInputs();
+      render();
+    }
+  }
+}
+
 function resetFilters() {
-  Object.assign(state, { category: 'all', search: '', brands: [], min: 0, max: state.priceLimit, sort: 'recommended', page: 1 });
+  Object.assign(state, {
+    category: 'all', search: '', brands: [], min: state.filters.minPrice,
+    max: state.priceLimit, sort: 'recommended', page: 1,
+  });
   syncInputs();
   renderFilters();
-  render();
+  void loadProducts(1);
 }
 
 function setCategory(value) {
   state.category = value;
-  state.page = 1;
   syncInputs();
-  renderFilters();
-  render();
+  void loadProducts(1);
 }
 
 function setPrice(min, max) {
-  state.min = Math.max(0, Number(min) || 0);
-  state.max = Math.min(state.priceLimit, Math.max(state.min, Number(max) || 0));
+  state.min = Math.max(state.filters.minPrice, Number(min) || state.filters.minPrice);
+  state.max = Math.min(state.priceLimit, Math.max(state.min, Number(max) || state.filters.minPrice));
   syncInputs();
-  render();
+  void loadProducts(1);
 }
 
 function initMobileDrawer() {
@@ -150,18 +211,8 @@ function initMobileDrawer() {
 }
 
 export async function initProductsPage() {
-  const stopLoading = showLoadingState(document.querySelector('#products-catalog-grid'), document.documentElement.lang === 'en' ? 'Loading products…' : '\u062c\u0627\u0631\u064d \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a…');
-  try {
-    state.products = await getProducts();
-    state.priceLimit = Math.max(1, Math.ceil(Math.max(...state.products.map((product) => Number(product.price) || 0), 0)));
-    state.max = state.priceLimit;
-  } catch (error) {
-    state.loadError = localizedApiError(error);
-  }
-  stopLoading();
   renderFilters();
-  syncInputs();
-  render();
+  await loadProducts(1, true);
   initMobileDrawer();
 
   document.querySelector('#category-pills').addEventListener('click', (event) => {
@@ -173,25 +224,31 @@ export async function initProductsPage() {
     if (input.matches('input[type="radio"][name$="-category"]')) setCategory(input.value);
     if (input.matches('[data-brand-filter]')) {
       state.brands = [...new Set([...document.querySelectorAll('[data-brand-filter]:checked')].map(({ value }) => value))];
-      state.page = 1;
-      syncInputs();
-      render();
+      void loadProducts(1);
     }
   });
   document.querySelector('#product-search-input').addEventListener('input', (event) => {
-    state.search = event.target.value.trim(); state.page = 1;
+    state.search = event.target.value.trim();
     document.querySelector('#search-clear-btn').classList.toggle('hidden', !state.search);
-    render();
+    window.clearTimeout(searchTimer);
+    searchTimer = window.setTimeout(() => void loadProducts(1), 300);
   });
-  document.querySelector('#search-clear-btn').addEventListener('click', () => { state.search = ''; syncInputs(); render(); });
-  document.querySelector('#sort-select').addEventListener('change', (event) => { state.sort = event.target.value; state.page = 1; render(); });
+  document.querySelector('#search-clear-btn').addEventListener('click', () => {
+    state.search = '';
+    syncInputs();
+    void loadProducts(1);
+  });
+  document.querySelector('#sort-select').addEventListener('change', (event) => { state.sort = event.target.value; void loadProducts(1); });
   document.querySelector('#price-min-input').addEventListener('change', (event) => setPrice(event.target.value, state.max));
   document.querySelector('#price-max-input').addEventListener('change', (event) => setPrice(state.min, event.target.value));
-  document.querySelector('#price-range-slider').addEventListener('input', (event) => setPrice(state.min, event.target.value));
-  document.querySelector('#mobile-price-slider').addEventListener('input', (event) => setPrice(state.min, event.target.value));
+  document.querySelector('#price-range-slider').addEventListener('change', (event) => setPrice(state.min, event.target.value));
+  document.querySelector('#mobile-price-slider').addEventListener('change', (event) => setPrice(state.min, event.target.value));
   document.querySelector('#catalog-pagination').addEventListener('click', (event) => {
     const button = event.target.closest('[data-page]');
-    if (button && !button.disabled) { state.page = Number(button.dataset.page); render(); document.querySelector('#products-catalog-grid').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    if (button && !button.disabled) {
+      void loadProducts(Number(button.dataset.page));
+      document.querySelector('#products-catalog-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   });
   ['#reset-desktop-filters-btn', '#apply-desktop-filters-btn', '#empty-state-reset-btn'].forEach((selector) => document.querySelector(selector).addEventListener('click', resetFilters));
 }
