@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 
 export default defineConfig({
   root: 'src',
+  envDir: import.meta.dirname,
   publicDir: '../public',
   plugins: [tailwindcss()],
   server: {
