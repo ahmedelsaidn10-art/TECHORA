@@ -241,30 +241,34 @@ async function initProductActions(product) {
 
   favoriteButton.addEventListener('click', async () => {
     const stopLoading = setButtonIconLoading(favoriteButton);
+    let result;
     try {
-      const result = await toggleFavorite(product.id);
-      setToggleState(favoriteButton, result.active, result.active ? '\u0625\u0632\u0627\u0644\u0629 \u0645\u0646 \u0627\u0644\u0645\u0641\u0636\u0644\u0629' : '\u0623\u0636\u0641 \u0644\u0644\u0645\u0641\u0636\u0644\u0629', result.active ? 'favorite' : 'favorite_border');
-      await updateNavigationCounts();
+      result = await toggleFavorite(product.id);
     } catch (error) {
       if (redirectToLogin(error)) return;
       favoriteButton.title = localizedApiError(error);
     } finally {
       stopLoading();
     }
+    if (!result) return;
+    setToggleState(favoriteButton, result.active, result.active ? '\u0625\u0632\u0627\u0644\u0629 \u0645\u0646 \u0627\u0644\u0645\u0641\u0636\u0644\u0629' : '\u0623\u0636\u0641 \u0644\u0644\u0645\u0641\u0636\u0644\u0629', result.active ? 'favorite' : 'favorite_border');
+    await updateNavigationCounts();
   });
   compareButton.addEventListener('click', async () => {
     const stopLoading = setButtonIconLoading(compareButton);
+    let result;
     try {
-      const result = await toggleProductComparison(product.id);
-      if (result.limitReached) { showComparisonLimitNotice(); return; }
-      compareButton.removeAttribute('title');
-      setToggleState(compareButton, result.active, result.active ? 'إزالة من المقارنة' : 'أضف للمقارنة', 'compare_arrows');
-      await updateNavigationCounts();
+      result = await toggleProductComparison(product.id);
     } catch (error) {
       compareButton.title = localizedApiError(error);
     } finally {
       stopLoading();
     }
+    if (!result) return;
+    if (result.limitReached) { showComparisonLimitNotice(); return; }
+    compareButton.removeAttribute('title');
+    setToggleState(compareButton, result.active, result.active ? '\u0625\u0632\u0627\u0644\u0629 \u0645\u0646 \u0627\u0644\u0645\u0642\u0627\u0631\u0646\u0629' : '\u0623\u0636\u0641 \u0644\u0644\u0645\u0642\u0627\u0631\u0646\u0629', 'compare_arrows');
+    await updateNavigationCounts();
   });
 }
 
