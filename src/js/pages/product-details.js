@@ -5,6 +5,7 @@ import { bindProductCards, renderProductCard, updateNavigationCounts, showCompar
 import { addProductReview, deleteProductReview, getAllProductReviews, updateProductReview } from '../services/reviews.service.js';
 import { localizedApiError } from '../services/api.service.js';
 import { redirectToLogin } from '../services/auth.service.js';
+import { showLoadingState } from '../utils/loading.js';
 
 const cloneTemplate = (id) => document.querySelector(`#${id}`).content.firstElementChild.cloneNode(true);
 const categories = { laptops: 'لابتوبات', smartphones: 'هواتف ذكية', tablets: 'أجهزة لوحية', headphones: 'سماعات', monitors: 'شاشات' };
@@ -141,6 +142,7 @@ async function renderReviews(product) {
 
   container.replaceChildren();
   distribution.replaceChildren();
+  const stopLoading = showLoadingState(container, document.documentElement.lang === 'en' ? 'Loading reviews…' : '\u062c\u0627\u0631\u064d \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u062a\u0642\u064a\u064a\u0645\u0627\u062a…');
 
   if (/^\d+$/.test(String(product.id))) {
     try {
@@ -149,6 +151,7 @@ async function renderReviews(product) {
       loadError = true;
     }
   }
+  stopLoading();
 
   const average = reviewData.totalReviews ? reviewData.averageRating : '\u2014';
   setText('[data-product-rating]', average);
@@ -281,17 +284,20 @@ function initGalleryZoom() {
 
 export async function initProductDetailsPage() {
   const productId = new URLSearchParams(window.location.search).get('id');
+  const stopLoading = showLoadingState(document.querySelector('#page-content'), document.documentElement.lang === 'en' ? 'Loading product details…' : '\u062c\u0627\u0631\u064d \u062a\u062d\u0645\u064a\u0644 \u062a\u0641\u0627\u0635\u064a\u0644 \u0627\u0644\u0645\u0646\u062a\u062c…');
   let product;
   let allProducts = [];
   try {
     product = await getProductById(productId);
     allProducts = await getProducts('EGP').catch(() => []);
   } catch (error) {
+    stopLoading();
     const notFound = document.querySelector('#product-not-found');
     notFound.querySelector('p:nth-of-type(2)').textContent = localizedApiError(error);
     notFound.classList.remove('hidden');
     return;
   }
+  stopLoading();
 
   if (!product || !product.details) {
     document.querySelector('#product-not-found').classList.remove('hidden');

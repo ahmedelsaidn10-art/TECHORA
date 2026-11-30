@@ -2,6 +2,8 @@ import comparisonTemplate from '../html/comparison-page.html?raw';
 import { getProducts } from '../../js/services/products.service.js';
 import { getComparedProductIds, toggleProductComparison, MAX_COMPARISON_PRODUCTS } from '../../js/services/comparison.service.js';
 import { updateNavigationCounts } from './product-card.js';
+import { showLoadingState } from '../../js/utils/loading.js';
+import { localizedApiError } from '../../js/services/api.service.js';
 
 const state = { products: [], selected: [], pendingRemoval: null, highlightDifferences: true, differencesOnly: false, allExpanded: true };
 const formatPrice = (price) => new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-EG' : 'ar-EG', {
@@ -186,7 +188,17 @@ function bindEvents() {
 
 export async function initComparisonComponent(container) {
   container.innerHTML = comparisonTemplate;
-  state.products = await getProducts('EGP');
+  const stopLoading = showLoadingState(document.querySelector('#comparison-products'), document.documentElement.lang === 'en' ? 'Loading products…' : '\u062c\u0627\u0631\u064d \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a…');
+  try {
+    state.products = await getProducts('EGP');
+  } catch (error) {
+    stopLoading();
+    document.querySelector('#comparison-content').classList.add('hidden');
+    document.querySelector('#comparison-empty').classList.remove('hidden');
+    document.querySelector('#comparison-empty p').textContent = localizedApiError(error);
+    return;
+  }
+  stopLoading();
   bindEvents();
   await render();
 }

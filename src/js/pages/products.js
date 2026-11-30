@@ -1,6 +1,7 @@
 import { getProducts } from '../services/products.service.js';
 import { localizedApiError } from '../services/api.service.js';
 import { bindProductCards, renderProductCard } from '../../components/js/product-card.js';
+import { showLoadingState } from '../utils/loading.js';
 
 const pageSize = 6;
 const state = { products: [], category: 'all', search: '', brands: [], min: 0, max: 0, priceLimit: 0, sort: 'recommended', page: 1, loadError: '' };
@@ -149,6 +150,7 @@ function initMobileDrawer() {
 }
 
 export async function initProductsPage() {
+  const stopLoading = showLoadingState(document.querySelector('#products-catalog-grid'), document.documentElement.lang === 'en' ? 'Loading products…' : '\u062c\u0627\u0631\u064d \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a…');
   try {
     state.products = await getProducts();
     state.priceLimit = Math.max(1, Math.ceil(Math.max(...state.products.map((product) => Number(product.price) || 0), 0)));
@@ -156,6 +158,7 @@ export async function initProductsPage() {
   } catch (error) {
     state.loadError = localizedApiError(error);
   }
+  stopLoading();
   renderFilters();
   syncInputs();
   render();

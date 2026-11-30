@@ -5,6 +5,7 @@ import { getComparedProductIds, toggleProductComparison } from '../services/comp
 import { updateNavigationCounts, showComparisonLimitNotice } from '../../components/js/product-card.js';
 import { redirectToLogin } from '../services/auth.service.js';
 import { localizedApiError } from '../services/api.service.js';
+import { showLoadingState } from '../utils/loading.js';
 
 const state = {
   products: [],
@@ -130,6 +131,7 @@ function bindControls() {
 
 export async function initFavoritesPage() {
   document.querySelector('#page-content').innerHTML = favoritesPageTemplate;
+  const stopLoading = showLoadingState(document.querySelector('#favorites-grid'), document.documentElement.lang === 'en' ? 'Loading your favorites…' : '\u062c\u0627\u0631\u064d \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u0645\u0641\u0636\u0644\u0629…');
   clearOldLocalFavorites();
 
   try {
@@ -142,6 +144,7 @@ export async function initFavoritesPage() {
     state.loadError = localizedApiError(error);
   }
 
+  stopLoading();
   bindControls();
   render();
 }
