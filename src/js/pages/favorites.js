@@ -5,8 +5,7 @@ import { getComparedProductIds, toggleProductComparison } from '../services/comp
 import { updateNavigationCounts, showComparisonLimitNotice } from '../../components/js/product-card.js';
 import { redirectToLogin } from '../services/auth.service.js';
 import { localizedApiError } from '../services/api.service.js';
-import { showLoadingState } from '../utils/loading.js';
-import { setButtonLoading } from '../utils/loading.js';
+import { setButtonIconLoading, showLoadingState } from '../utils/loading.js';
 
 const state = {
   products: [],
@@ -110,7 +109,7 @@ function bindControls() {
       const product = state.products.find((item) => String(item.id) === removeButton.dataset.productId);
       if (!product || !await confirmFavoriteRemoval(product.name)) return;
 
-      const stopLoading = setButtonLoading(removeButton, document.documentElement.lang === 'en' ? 'Removing…' : '\u062c\u0627\u0631\u064d \u0627\u0644\u0625\u0632\u0627\u0644\u0629…');
+      const stopLoading = setButtonIconLoading(removeButton);
       try {
         await removeFavorite(product.id);
         state.products = state.products.filter((item) => String(item.id) !== String(product.id));
@@ -125,10 +124,19 @@ function bindControls() {
     }
 
     if (compareButton) {
-      const result = await toggleProductComparison(compareButton.dataset.productId);
-      if (result.limitReached) { showComparisonLimitNotice(); return; }
-      state.comparedIds = await getComparedProductIds();
-      render();
+      const stopLoading = setButtonIconLoading(compareButton);
+      let shouldRender = false;
+      try {
+        const result = await toggleProductComparison(compareButton.dataset.productId);
+        if (result.limitReached) { showComparisonLimitNotice(); return; }
+        state.comparedIds = await getComparedProductIds();
+        shouldRender = true;
+      } catch (error) {
+        compareButton.title = localizedApiError(error);
+      } finally {
+        stopLoading();
+      }
+      if (shouldRender) render();
     }
   });
 }
