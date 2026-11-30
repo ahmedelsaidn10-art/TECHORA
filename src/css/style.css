@@ -21,6 +21,10 @@
 .primary-button:hover { background: #475328; transform: translateY(-1px); }
 .dark .primary-button { color: #1c211b; background: #a3b18a; }
 .dark .primary-button:hover { background: #b6c99f; }
+.primary-button.is-favorite { color: #fff; background: #b45353; }
+.primary-button.is-favorite:hover { background: #993f3f; }
+.dark .primary-button.is-favorite { color: #fff; background: #b45353; }
+.dark .primary-button.is-favorite:hover { background: #993f3f; }
 .secondary-button { border: 1px solid #e2dcb8; color: #283618; background: #f5f1e6; }
 .secondary-button:hover { background: #ebe5d3; }
 .dark .secondary-button { border-color: #3d473a; color: #fefae0; background: #292f26; }

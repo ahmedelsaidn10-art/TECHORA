@@ -216,6 +216,7 @@ function renderRelatedProducts(product, products) {
 
 function setToggleState(button, active, label, icon) {
   button.setAttribute('aria-pressed', String(active));
+  if (button.id === 'favorite-toggle-action') button.classList.toggle('is-favorite', active);
   const englishLabels = {
     'إزالة من المفضلة': 'Remove from favorites', 'أضف للمفضلة': 'Add to favorites',
     'إزالة من المقارنة': 'Remove from comparison', 'أضف للمقارنة': 'Add to comparison',
