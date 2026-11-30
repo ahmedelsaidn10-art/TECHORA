@@ -2,8 +2,9 @@ import { getProductById, getProducts } from '../services/products.service.js';
 import { getFavoriteIds, toggleFavorite } from '../services/favorites.service.js';
 import { getComparedProductIds, toggleProductComparison } from '../services/comparison.service.js';
 import { bindProductCards, renderProductCard, updateNavigationCounts, showComparisonLimitNotice } from '../../components/js/product-card.js';
-import { addProductReview, deleteProductReview, getProductReviews, updateProductReview } from '../services/reviews.service.js';
+import { addProductReview, deleteProductReview, getAllProductReviews, updateProductReview } from '../services/reviews.service.js';
 import { localizedApiError } from '../services/api.service.js';
+import { redirectToLogin } from '../services/auth.service.js';
 
 const cloneTemplate = (id) => document.querySelector(`#${id}`).content.firstElementChild.cloneNode(true);
 const categories = { laptops: 'لابتوبات', smartphones: 'هواتف ذكية', tablets: 'أجهزة لوحية', headphones: 'سماعات', monitors: 'شاشات' };
@@ -143,7 +144,7 @@ async function renderReviews(product) {
 
   if (/^\d+$/.test(String(product.id))) {
     try {
-      reviewData = await getProductReviews(product.id, 1, 50);
+      reviewData = await getAllProductReviews(product.id);
     } catch {
       loadError = true;
     }
@@ -224,17 +225,25 @@ function setToggleState(button, active, label, icon) {
 async function initProductActions(product) {
   const favoriteButton = document.querySelector('#favorite-toggle-action');
   const compareButton = document.querySelector('#compare-toggle-action');
-  const [favorites, compared] = await Promise.all([getFavoriteIds(), getComparedProductIds()]);
-  const favoriteActive = favorites.includes(product.id);
-  const compareActive = compared.includes(product.id);
+  const [favorites, compared] = await Promise.all([
+    getFavoriteIds().catch(() => []),
+    getComparedProductIds(),
+  ]);
+  const favoriteActive = favorites.includes(String(product.id));
+  const compareActive = compared.includes(String(product.id));
 
   setToggleState(favoriteButton, favoriteActive, favoriteActive ? 'إزالة من المفضلة' : 'أضف للمفضلة', favoriteActive ? 'favorite' : 'favorite_border');
   setToggleState(compareButton, compareActive, compareActive ? 'إزالة من المقارنة' : 'أضف للمقارنة', 'compare_arrows');
 
   favoriteButton.addEventListener('click', async () => {
-    const result = await toggleFavorite(product.id);
-    setToggleState(favoriteButton, result.active, result.active ? 'إزالة من المفضلة' : 'أضف للمفضلة', result.active ? 'favorite' : 'favorite_border');
-    await updateNavigationCounts();
+    try {
+      const result = await toggleFavorite(product.id);
+      setToggleState(favoriteButton, result.active, result.active ? '\u0625\u0632\u0627\u0644\u0629 \u0645\u0646 \u0627\u0644\u0645\u0641\u0636\u0644\u0629' : '\u0623\u0636\u0641 \u0644\u0644\u0645\u0641\u0636\u0644\u0629', result.active ? 'favorite' : 'favorite_border');
+      await updateNavigationCounts();
+    } catch (error) {
+      if (redirectToLogin(error)) return;
+      favoriteButton.title = localizedApiError(error);
+    }
   });
   compareButton.addEventListener('click', async () => {
     const result = await toggleProductComparison(product.id);
@@ -272,10 +281,17 @@ function initGalleryZoom() {
 
 export async function initProductDetailsPage() {
   const productId = new URLSearchParams(window.location.search).get('id');
-  const [product, allProducts] = await Promise.all([
-    getProductById(productId),
-    getProducts('EGP'),
-  ]);
+  let product;
+  let allProducts = [];
+  try {
+    product = await getProductById(productId);
+    allProducts = await getProducts('EGP').catch(() => []);
+  } catch (error) {
+    const notFound = document.querySelector('#product-not-found');
+    notFound.querySelector('p:nth-of-type(2)').textContent = localizedApiError(error);
+    notFound.classList.remove('hidden');
+    return;
+  }
 
   if (!product || !product.details) {
     document.querySelector('#product-not-found').classList.remove('hidden');
@@ -417,6 +433,7 @@ function initReviewDialog(product) {
       closeDialog();
       await renderReviews(product);
     } catch (error) {
+      if (redirectToLogin(error, `${window.location.pathname}${window.location.search}`)) return;
       note.textContent = error?.code === 'REVIEW_EXISTS'
         ? (document.documentElement.lang === 'en'
           ? 'You have already reviewed this product.'
@@ -455,6 +472,7 @@ function initDeleteReviewDialog(product) {
       dialog.close();
       await renderReviews(product);
     } catch (error) {
+      if (redirectToLogin(error, `${window.location.pathname}${window.location.search}`)) return;
       note.textContent = localizedApiError(error);
       note.classList.remove('hidden');
     } finally {

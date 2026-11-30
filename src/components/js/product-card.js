@@ -1,6 +1,8 @@
 import productCardTemplate from '../html/product-card.html?raw';
-import { getFavoriteIds, toggleFavorite } from '../../js/services/favorites.service.js';
+import { getFavoriteCount, getFavoriteIds, toggleFavorite } from '../../js/services/favorites.service.js';
 import { getComparedProductIds, toggleProductComparison } from '../../js/services/comparison.service.js';
+import { redirectToLogin } from '../../js/services/auth.service.js';
+import { localizedApiError } from '../../js/services/api.service.js';
 
 const money = (value, currency) => new Intl.NumberFormat('ar-EG', {
   style: 'currency', currency, maximumFractionDigits: 0,
@@ -46,10 +48,13 @@ function setActionState(button, isActive) {
 }
 
 export async function updateNavigationCounts() {
-  const [favorites, compared] = await Promise.all([getFavoriteIds(), getComparedProductIds()]);
+  const [favoriteCount, compared] = await Promise.all([
+    getFavoriteCount().catch(() => 0),
+    getComparedProductIds(),
+  ]);
   document.querySelectorAll('[data-count="favorites"]').forEach((badge) => {
-    badge.textContent = favorites.length;
-    badge.classList.toggle('hidden', favorites.length === 0);
+    badge.textContent = favoriteCount;
+    badge.classList.toggle('hidden', favoriteCount === 0);
   });
   document.querySelectorAll('[data-count="comparison"]').forEach((badge) => {
     badge.textContent = compared.length;
@@ -75,7 +80,10 @@ export function showComparisonLimitNotice() {
 }
 
 async function restoreSavedActions(root) {
-  const [favorites, compared] = await Promise.all([getFavoriteIds(), getComparedProductIds()]);
+  const [favorites, compared] = await Promise.all([
+    getFavoriteIds().catch(() => []),
+    getComparedProductIds(),
+  ]);
   root.querySelectorAll('[data-product-action]').forEach((button) => {
     const savedIds = button.dataset.productAction === 'favorite' ? favorites : compared;
     setActionState(button, savedIds.includes(button.dataset.productId));
@@ -91,11 +99,16 @@ export function bindProductCards(root = document) {
   root.querySelectorAll('[data-product-action]').forEach((button) => {
     button.addEventListener('click', async () => {
       const toggle = button.dataset.productAction === 'favorite' ? toggleFavorite : toggleProductComparison;
-      const result = await toggle(button.dataset.productId);
-      if (result.limitReached) { showComparisonLimitNotice(); return; }
-      button.removeAttribute('title');
-      setActionState(button, result.active);
-      await updateNavigationCounts();
+      try {
+        const result = await toggle(button.dataset.productId);
+        if (result.limitReached) { showComparisonLimitNotice(); return; }
+        button.removeAttribute('title');
+        setActionState(button, result.active);
+        await updateNavigationCounts();
+      } catch (error) {
+        if (redirectToLogin(error)) return;
+        button.title = localizedApiError(error);
+      }
     });
   });
   void restoreSavedActions(root);

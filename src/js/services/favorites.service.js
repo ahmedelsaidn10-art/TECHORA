@@ -1,40 +1,64 @@
-import { readCollection, toggleCollectionId } from '../utils/storage.js';
 import { apiRequest } from './api.service.js';
 
-async function getSignedInFavorites() {
-  await apiRequest('/api/auth/me');
-  const data = await apiRequest('/api/favorites?page=1&limit=50&sort=newest');
-  return Array.isArray(data?.favorites) ? data.favorites.map((product) => product.id) : null;
+const PAGE_SIZE = 50;
+
+function addDisplayPrice(product, currency = 'EGP') {
+  return {
+    ...product,
+    price: currency === 'USD' ? product.price : (product.priceEgp ?? product.price),
+    currency,
+  };
+}
+
+export function clearOldLocalFavorites() {
+  try {
+    localStorage.removeItem('techora:v1:favorites');
+    localStorage.removeItem('techora-favorites');
+  } catch {
+    // Favorites are read from the API even when browser storage is unavailable.
+  }
+}
+
+export async function getFavoritesPage({ page = 1, limit = PAGE_SIZE, sort = 'newest' } = {}) {
+  return apiRequest(`/api/favorites?page=${page}&limit=${limit}&sort=${encodeURIComponent(sort)}`);
+}
+
+export async function getAllFavorites(sort = 'newest', currency = 'EGP') {
+  const products = [];
+  let page = 1;
+  let totalPages = 1;
+
+  do {
+    const data = await getFavoritesPage({ page, limit: PAGE_SIZE, sort });
+    products.push(...(Array.isArray(data?.favorites) ? data.favorites : []));
+    totalPages = Number(data?.pagination?.pages) || 1;
+    page += 1;
+  } while (page <= totalPages);
+
+  return products.map((product) => addDisplayPrice(product, currency));
 }
 
 export async function getFavoriteIds() {
-  try {
-    const ids = await getSignedInFavorites();
-    if (ids) return ids;
-  } catch {
-    // Keep the local favorites list available when no backend session exists.
-  }
-  return readCollection('favorites');
+  const favorites = await getAllFavorites();
+  return favorites.map((product) => String(product.id));
 }
 
-export async function isFavorite(productId) {
-  return (await getFavoriteIds()).includes(productId);
+export async function getFavoriteCount() {
+  const data = await getFavoritesPage({ page: 1, limit: 1 });
+  return Number(data?.pagination?.total) || 0;
 }
 
 export async function toggleFavorite(productId) {
-  if (/^\d+$/.test(String(productId))) {
-    try {
-      const ids = await getSignedInFavorites();
-      if (ids) {
-        const active = !ids.includes(Number(productId));
-        await apiRequest(`/api/favorites/${encodeURIComponent(productId)}`, {
-          method: active ? 'POST' : 'DELETE',
-        });
-        return { active, count: active ? ids.length + 1 : ids.length - 1 };
-      }
-    } catch (error) {
-      if (error?.code !== 'AUTH_REQUIRED' && error?.code !== 'NETWORK_ERROR') throw error;
-    }
-  }
-  return toggleCollectionId('favorites', productId);
+  const ids = await getFavoriteIds();
+  const active = !ids.includes(String(productId));
+  await apiRequest(`/api/favorites/${encodeURIComponent(productId)}`, {
+    method: active ? 'POST' : 'DELETE',
+  });
+  return { active, count: active ? ids.length + 1 : ids.length - 1 };
+}
+
+export function removeFavorite(productId) {
+  return apiRequest(`/api/favorites/${encodeURIComponent(productId)}`, {
+    method: 'DELETE',
+  });
 }

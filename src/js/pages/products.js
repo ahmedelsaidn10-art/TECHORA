@@ -1,14 +1,16 @@
-import { categories } from '../data/products.data.js';
 import { getProducts } from '../services/products.service.js';
+import { localizedApiError } from '../services/api.service.js';
 import { bindProductCards, renderProductCard } from '../../components/js/product-card.js';
 
 const pageSize = 6;
-const state = { products: [], category: 'all', search: '', brands: [], min: 0, max: 120000, sort: 'recommended', page: 1 };
+const state = { products: [], category: 'all', search: '', brands: [], min: 0, max: 0, priceLimit: 0, sort: 'recommended', page: 1, loadError: '' };
 const categoryNames = { Laptops: 'لابتوبات', Smartphones: 'هواتف ذكية', Tablets: 'أجهزة لوحية', Headphones: 'سماعات', Monitors: 'شاشات' };
-const categoryItems = [{ name: 'كل المنتجات', id: 'all' }, ...categories.map(({ name }) => ({ name: categoryNames[name] || name, id: name.toLowerCase() }))];
+let categoryItems = [{ name: '\u0643\u0644 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a', id: 'all' }];
 const formatPrice = (price) => new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-EG' : 'ar-EG').format(price);
 
 function renderFilters() {
+  const categories = [...new Set(state.products.map(({ category }) => category).filter(Boolean))];
+  categoryItems = [{ name: document.documentElement.lang === 'en' ? 'All products' : '\u0643\u0644 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a', id: 'all' }, ...categories.map((name) => ({ name: document.documentElement.lang === 'en' ? name : categoryNames[name] || name, id: name.toLowerCase() }))];
   const pills = document.querySelector('#category-pills');
   pills.innerHTML = categoryItems.map(({ id, name }) => `<button class="filter-chip category-pill ${state.category === id ? 'is-selected' : ''}" data-category="${id}" type="button" aria-pressed="${state.category === id}">${name}</button>`).join('');
 
@@ -27,7 +29,7 @@ function renderFilters() {
 function filteredProducts() {
   const result = state.products.filter((product) => {
     const query = state.search.toLowerCase();
-    return (state.category === 'all' || product.category === state.category)
+    return (state.category === 'all' || String(product.category).toLowerCase() === state.category)
       && (!query || `${product.name} ${product.brand} ${product.specs}`.toLowerCase().includes(query))
       && (!state.brands.length || state.brands.includes(product.brand))
       && product.price >= state.min && product.price <= state.max;
@@ -49,13 +51,24 @@ function renderPagination(pageCount) {
 }
 
 function render() {
+  const grid = document.querySelector('#products-catalog-grid');
+  if (state.loadError) {
+    grid.replaceChildren();
+    const emptyState = document.querySelector('#no-products-empty-state');
+    emptyState.classList.remove('hidden');
+    emptyState.querySelector('h2').textContent = document.documentElement.lang === 'en' ? 'Products could not be loaded' : '\u062a\u0639\u0630\u0631 \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a';
+    emptyState.querySelector('p').textContent = state.loadError;
+    emptyState.querySelector('button').classList.add('hidden');
+    document.querySelector('#header-product-count').textContent = '0';
+    document.querySelector('#results-count-text').textContent = '';
+    document.querySelector('#catalog-pagination').classList.add('hidden');
+    return;
+  }
   const result = filteredProducts();
   const pageCount = Math.max(1, Math.ceil(result.length / pageSize));
   state.page = Math.min(state.page, pageCount);
   const start = (state.page - 1) * pageSize;
   const visible = result.slice(start, start + pageSize);
-  const grid = document.querySelector('#products-catalog-grid');
-
   grid.innerHTML = visible.map((product) => renderProductCard(product, 'EGP')).join('');
   bindProductCards(grid);
   document.querySelector('#header-product-count').textContent = result.length;
@@ -72,7 +85,7 @@ function renderActiveChips() {
   if (state.category !== 'all') chips.push([categoryItems.find(({ id }) => id === state.category)?.name || state.category, () => { state.category = 'all'; }]);
   state.brands.forEach((brand) => chips.push([brand, () => { state.brands = state.brands.filter((item) => item !== brand); }]));
   if (state.search) chips.push([`بحث: ${state.search}`, () => { state.search = ''; document.querySelector('#product-search-input').value = ''; }]);
-  if (state.min > 0 || state.max < 120000) chips.push([`${formatPrice(state.min)}–${formatPrice(state.max)} جنيه`, () => { state.min = 0; state.max = 120000; }]);
+  if (state.min > 0 || state.max < state.priceLimit) chips.push([`${formatPrice(state.min)}–${formatPrice(state.max)} جنيه`, () => { state.min = 0; state.max = state.priceLimit; }]);
   const container = document.querySelector('#active-filter-chips-container');
   container.innerHTML = chips.map(([label], index) => `<button class="filter-chip" data-remove-chip="${index}" type="button">${label} <span aria-hidden="true">×</span></button>`).join('');
   container.querySelectorAll('[data-remove-chip]').forEach((button) => button.addEventListener('click', () => { chips[button.dataset.removeChip][1](); syncInputs(); renderFilters(); render(); }));
@@ -80,6 +93,11 @@ function renderActiveChips() {
 
 function syncInputs() {
   document.querySelector('#price-min-input').value = state.min;
+  document.querySelector('#price-max-input').max = state.priceLimit;
+  document.querySelector('#price-range-slider').max = state.priceLimit;
+  document.querySelector('#mobile-price-slider').max = state.priceLimit;
+  const priceLimitLabel = document.querySelector('#price-range-slider').nextElementSibling?.querySelector('span:last-child');
+  if (priceLimitLabel) priceLimitLabel.textContent = `${formatPrice(state.priceLimit)} ${document.documentElement.lang === 'en' ? 'EGP' : '\u062c\u0646\u064a\u0647'}`;
   document.querySelector('#price-max-input').value = state.max;
   document.querySelector('#price-range-slider').value = state.max;
   document.querySelector('#mobile-price-slider').value = state.max;
@@ -92,7 +110,7 @@ function syncInputs() {
 }
 
 function resetFilters() {
-  Object.assign(state, { category: 'all', search: '', brands: [], min: 0, max: 120000, sort: 'recommended', page: 1 });
+  Object.assign(state, { category: 'all', search: '', brands: [], min: 0, max: state.priceLimit, sort: 'recommended', page: 1 });
   syncInputs();
   renderFilters();
   render();
@@ -108,7 +126,7 @@ function setCategory(value) {
 
 function setPrice(min, max) {
   state.min = Math.max(0, Number(min) || 0);
-  state.max = Math.max(state.min, Number(max) || 0);
+  state.max = Math.min(state.priceLimit, Math.max(state.min, Number(max) || 0));
   syncInputs();
   render();
 }
@@ -131,7 +149,13 @@ function initMobileDrawer() {
 }
 
 export async function initProductsPage() {
-  state.products = await getProducts();
+  try {
+    state.products = await getProducts();
+    state.priceLimit = Math.max(1, Math.ceil(Math.max(...state.products.map((product) => Number(product.price) || 0), 0)));
+    state.max = state.priceLimit;
+  } catch (error) {
+    state.loadError = localizedApiError(error);
+  }
   renderFilters();
   syncInputs();
   render();

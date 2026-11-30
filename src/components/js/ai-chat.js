@@ -1,5 +1,4 @@
 import aiChatTemplate from '../html/ai-chat.html?raw';
-import { products } from '../../js/data/products.data.js';
 
 export function renderAiChat() {
   return aiChatTemplate;

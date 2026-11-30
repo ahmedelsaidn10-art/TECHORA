@@ -107,8 +107,8 @@ function renderHighlights() {
 
 function renderPicker() {
   const root = document.querySelector('#comparison-picker-list');
-  const selectedIds = state.selected.map((product) => product.id);
-  const available = state.products.filter((product) => !selectedIds.includes(product.id));
+  const selectedIds = state.selected.map((product) => String(product.id));
+  const available = state.products.filter((product) => !selectedIds.includes(String(product.id)));
   if (!available.length) {
     root.innerHTML = `<p class="py-6 text-center text-sm text-olive-700 dark:text-cream-300">${document.documentElement.lang === 'en' ? 'All products are already in the comparison.' : 'كل المنتجات موجودة بالفعل في المقارنة.'}</p>`;
     return;
@@ -118,7 +118,7 @@ function renderPicker() {
 
 async function render() {
   const selectedIds = await getComparedProductIds();
-  state.selected = selectedIds.map((id) => state.products.find((product) => product.id === id)).filter(Boolean);
+  state.selected = selectedIds.map((id) => state.products.find((product) => String(product.id) === id)).filter(Boolean);
   document.querySelector('#comparison-count').textContent = document.documentElement.lang === 'en'
     ? `${state.selected.length} of ${MAX_COMPARISON_PRODUCTS} products`
     : `${state.selected.length} من ${MAX_COMPARISON_PRODUCTS} منتجات`;

@@ -22,6 +22,8 @@ const passwordToggle = document.querySelector('#toggle-password');
 const feedback = document.querySelector('#login-feedback');
 const emailError = document.querySelector('#email-error');
 const passwordError = document.querySelector('#password-error');
+const requestedReturn = new URLSearchParams(window.location.search).get('return');
+const returnTo = requestedReturn?.startsWith('/') && !requestedReturn.startsWith('//') ? requestedReturn : '/';
 
 const errorMessages = {
   ar: {
@@ -83,7 +85,7 @@ document.querySelector('#send-login-otp')?.addEventListener('click', async (even
   feedback.classList.add('hidden');
   try {
     await resendEmailCode(email);
-    window.location.href = `/otp.html?flow=login&email=${encodeURIComponent(email)}`;
+    window.location.href = `/otp.html?flow=login&email=${encodeURIComponent(email)}&return=${encodeURIComponent(returnTo)}`;
   } catch (error) {
     feedback.textContent = localizedApiError(error);
     feedback.classList.remove('hidden');
@@ -127,7 +129,7 @@ form?.addEventListener('submit', async (event) => {
   submitButton.disabled = true;
   try {
     await signIn({ email, password });
-    window.location.href = '/';
+    window.location.href = returnTo;
   } catch (error) {
     feedback.textContent = localizedApiError(error);
     feedback.classList.remove('hidden');

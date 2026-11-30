@@ -1,7 +1,7 @@
-import { products as localProducts } from '../data/products.data.js';
 import { apiRequest } from './api.service.js';
 
-// Keep the original frontend catalog as a usable fallback and local reference.
+const PAGE_SIZE = 50;
+
 function addDisplayPrice(product, currency) {
   return {
     ...product,
@@ -10,33 +10,25 @@ function addDisplayPrice(product, currency) {
   };
 }
 
-function getProductList(data) {
-  if (Array.isArray(data)) return data;
-  return Array.isArray(data?.products) ? data.products : [];
-}
-
 export async function getProducts(currency = 'EGP') {
-  try {
-    const data = await apiRequest('/api/products?page=1&limit=50');
-    const backendProducts = getProductList(data);
-    if (backendProducts.length) return backendProducts.map((product) => addDisplayPrice(product, currency));
-  } catch {
-    // Keep the saved frontend catalog available when the backend is offline.
-  }
-  return localProducts.map((product) => addDisplayPrice(product, currency));
+  const products = [];
+  let page = 1;
+  let totalPages = 1;
+
+  do {
+    const data = await apiRequest(`/api/products?page=${page}&limit=${PAGE_SIZE}`);
+    products.push(...(Array.isArray(data?.products) ? data.products : []));
+    totalPages = Number(data?.pagination?.pages) || 1;
+    page += 1;
+  } while (page <= totalPages);
+
+  return products.map((product) => addDisplayPrice(product, currency));
 }
 
 export async function getProductById(productId, currency = 'EGP') {
-  if (/^\d+$/.test(String(productId))) {
-    try {
-      const data = await apiRequest(`/api/products/${encodeURIComponent(productId)}`);
-      const product = data?.product || data;
-      if (product?.id != null) return addDisplayPrice(product, currency);
-    } catch {
-      // Fall through to the retained frontend catalog.
-    }
-  }
+  if (!/^\d+$/.test(String(productId || ''))) return null;
 
-  const product = localProducts.find((item) => String(item.id) === String(productId));
-  return product ? addDisplayPrice(product, currency) : null;
+  const data = await apiRequest(`/api/products/${encodeURIComponent(productId)}`);
+  const product = data?.product || data;
+  return product?.id != null ? addDisplayPrice(product, currency) : null;
 }

@@ -1,35 +1,34 @@
 import favoritesPageTemplate from '../../components/html/favorites-page.html?raw';
 import { renderFavoriteCard } from '../../components/js/favorite-card.js';
-import { getProducts } from '../services/products.service.js';
-import { getFavoriteIds, toggleFavorite } from '../services/favorites.service.js';
+import { clearOldLocalFavorites, getAllFavorites, removeFavorite } from '../services/favorites.service.js';
 import { getComparedProductIds, toggleProductComparison } from '../services/comparison.service.js';
 import { updateNavigationCounts, showComparisonLimitNotice } from '../../components/js/product-card.js';
+import { redirectToLogin } from '../services/auth.service.js';
+import { localizedApiError } from '../services/api.service.js';
 
 const state = {
   products: [],
-  favoriteIds: [],
   comparedIds: [],
   search: '',
   sort: 'recent',
+  loadError: '',
 };
 const categories = { laptops: 'لابتوبات', smartphones: 'هواتف ذكية', tablets: 'أجهزة لوحية', headphones: 'سماعات', monitors: 'شاشات' };
 
 function getVisibleProducts() {
   const search = state.search.toLowerCase();
-  const savedProducts = state.favoriteIds
-    .map((id) => state.products.find((product) => product.id === id))
-    .filter(Boolean)
-    .filter((product) => `${product.name} ${product.brand} ${product.specs} ${categories[product.category] || product.category}`.toLowerCase().includes(search));
-
+  const savedProducts = state.products.filter((product) => (
+    `${product.name} ${product.brand} ${product.specs || ''} ${categories[product.category] || product.category}`
+      .toLowerCase()
+      .includes(search)
+  ));
   const sorters = {
     'price-asc': (a, b) => a.price - b.price,
     'price-desc': (a, b) => b.price - a.price,
     'rating-desc': (a, b) => b.rating - a.rating,
+    recent: (a, b) => new Date(b.favoritedAt || 0) - new Date(a.favoritedAt || 0),
   };
-
-  return sorters[state.sort]
-    ? savedProducts.sort(sorters[state.sort])
-    : savedProducts.reverse();
+  return savedProducts.sort(sorters[state.sort] || sorters.recent);
 }
 
 function confirmFavoriteRemoval(productName) {
@@ -51,10 +50,10 @@ function render() {
   const emptyMessage = document.querySelector('#favorites-empty-message');
   const emptyLink = emptyState.querySelector('a');
   const visibleProducts = getVisibleProducts();
-  const hasFavorites = state.favoriteIds.length > 0;
+  const hasFavorites = state.products.length > 0;
 
   grid.replaceChildren(...visibleProducts.map((product) => (
-    renderFavoriteCard(product, state.comparedIds.includes(product.id))
+    renderFavoriteCard(product, state.comparedIds.includes(String(product.id)))
   )));
 
   grid.classList.toggle('hidden', visibleProducts.length === 0);
@@ -63,9 +62,13 @@ function render() {
   emptyMessage.textContent = hasFavorites
     ? 'جرّب كلمة بحث تانية عشان تلاقي الجهاز اللي حفظته.'
     : 'احفظ المنتجات اللي تعجبك وهتظهر هنا.';
-  emptyLink.classList.toggle('hidden', hasFavorites);
+  emptyLink.classList.toggle('hidden', hasFavorites || Boolean(state.loadError));
+  if (state.loadError) {
+    emptyTitle.textContent = document.documentElement.lang === 'en' ? 'Favorites could not be loaded' : '\u062a\u0639\u0630\u0631 \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u0645\u0641\u0636\u0644\u0629';
+    emptyMessage.textContent = state.loadError;
+  }
 
-  document.querySelector('#saved-count-indicator').textContent = `${state.favoriteIds.length} ${state.favoriteIds.length === 1 ? 'منتج محفوظ' : 'منتجات محفوظة'}`;
+  document.querySelector('#saved-count-indicator').textContent = String(state.products.length);
   document.querySelector('#header-compare-count').textContent = `${state.comparedIds.length} في المقارنة`;
   document.querySelector('#favorite-results-count').textContent = `${visibleProducts.length} ${visibleProducts.length === 1 ? 'منتج' : 'منتجات'}`;
   document.querySelector('#search-clear-btn').classList.toggle('hidden', !state.search);
@@ -102,11 +105,16 @@ function bindControls() {
     const compareButton = event.target.closest('[data-favorite-compare]');
 
     if (removeButton) {
-      const product = state.products.find((item) => item.id === removeButton.dataset.productId);
+      const product = state.products.find((item) => String(item.id) === removeButton.dataset.productId);
       if (!product || !await confirmFavoriteRemoval(product.name)) return;
 
-      await toggleFavorite(product.id);
-      state.favoriteIds = await getFavoriteIds();
+      try {
+        await removeFavorite(product.id);
+        state.products = state.products.filter((item) => String(item.id) !== String(product.id));
+      } catch (error) {
+        if (redirectToLogin(error, '/favorites.html')) return;
+        state.loadError = localizedApiError(error);
+      }
       render();
       return;
     }
@@ -122,12 +130,17 @@ function bindControls() {
 
 export async function initFavoritesPage() {
   document.querySelector('#page-content').innerHTML = favoritesPageTemplate;
+  clearOldLocalFavorites();
 
-  [state.products, state.favoriteIds, state.comparedIds] = await Promise.all([
-    getProducts('EGP'),
-    getFavoriteIds(),
-    getComparedProductIds(),
-  ]);
+  try {
+    [state.products, state.comparedIds] = await Promise.all([
+      getAllFavorites('newest', 'EGP'),
+      getComparedProductIds(),
+    ]);
+  } catch (error) {
+    if (redirectToLogin(error, '/favorites.html')) return;
+    state.loadError = localizedApiError(error);
+  }
 
   bindControls();
   render();

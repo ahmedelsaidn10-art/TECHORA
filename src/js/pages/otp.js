@@ -8,6 +8,8 @@ import { resendEmailCode, verifyEmailCode } from '../services/auth.service.js';
 import { localizedApiError } from '../services/api.service.js';
 
 const email = new URLSearchParams(window.location.search).get('email') || '';
+const requestedReturn = new URLSearchParams(window.location.search).get('return');
+const returnTo = requestedReturn?.startsWith('/') && !requestedReturn.startsWith('//') ? requestedReturn : '/';
 const form = document.querySelector('#otp-form');
 const codeInput = document.querySelector('#otp-code');
 const error = document.querySelector('#otp-error');
@@ -60,7 +62,7 @@ form.addEventListener('submit', async (event) => {
   button.disabled = true;
   try {
     await verifyEmailCode({ email, code: codeInput.value });
-    window.location.href = '/login.html?verified=1';
+    window.location.href = `/login.html?verified=1&return=${encodeURIComponent(returnTo)}`;
   } catch (error) {
     feedback.textContent = localizedApiError(error);
     feedback.classList.remove('hidden');
