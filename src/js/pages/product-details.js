@@ -253,11 +253,18 @@ async function initProductActions(product) {
     }
   });
   compareButton.addEventListener('click', async () => {
-    const result = await toggleProductComparison(product.id);
-    if (result.limitReached) { showComparisonLimitNotice(); return; }
-    compareButton.removeAttribute('title');
-    setToggleState(compareButton, result.active, result.active ? 'إزالة من المقارنة' : 'أضف للمقارنة', 'compare_arrows');
-    await updateNavigationCounts();
+    const stopLoading = setButtonIconLoading(compareButton);
+    try {
+      const result = await toggleProductComparison(product.id);
+      if (result.limitReached) { showComparisonLimitNotice(); return; }
+      compareButton.removeAttribute('title');
+      setToggleState(compareButton, result.active, result.active ? 'إزالة من المقارنة' : 'أضف للمقارنة', 'compare_arrows');
+      await updateNavigationCounts();
+    } catch (error) {
+      compareButton.title = localizedApiError(error);
+    } finally {
+      stopLoading();
+    }
   });
 }
 

@@ -4,7 +4,7 @@ import { getComparedProductIds, toggleProductComparison, MAX_COMPARISON_PRODUCTS
 import { updateNavigationCounts } from './product-card.js';
 import { showLoadingState } from '../../js/utils/loading.js';
 import { localizedApiError } from '../../js/services/api.service.js';
-import { setButtonLoading } from '../../js/utils/loading.js';
+import { setButtonIconLoading } from '../../js/utils/loading.js';
 
 const state = { products: [], selected: [], pendingRemoval: null, highlightDifferences: true, differencesOnly: false, allExpanded: true };
 const formatPrice = (price) => new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-EG' : 'ar-EG', {
@@ -147,7 +147,7 @@ function bindEvents() {
     if (event.target.closest('[data-close-picker]')) picker.close();
     const addButton = event.target.closest('[data-add-product]');
     if (addButton) {
-      const stopLoading = setButtonLoading(addButton, document.documentElement.lang === 'en' ? 'Adding…' : '\u062c\u0627\u0631\u064d \u0627\u0644\u0625\u0636\u0627\u0641\u0629…');
+      const stopLoading = setButtonIconLoading(addButton);
       try {
         const result = await toggleProductComparison(addButton.dataset.addProduct);
         if (result.active) { picker.close(); await render(); }
@@ -165,7 +165,7 @@ function bindEvents() {
     if (event.target.closest('[data-cancel-remove]')) removeDialog.close();
     if (event.target.closest('[data-confirm-remove]') && state.pendingRemoval) {
       const confirmButton = event.target.closest('[data-confirm-remove]');
-      const stopLoading = setButtonLoading(confirmButton, document.documentElement.lang === 'en' ? 'Removing…' : '\u062c\u0627\u0631\u064d \u0627\u0644\u0625\u0632\u0627\u0644\u0629…');
+      const stopLoading = setButtonIconLoading(confirmButton);
       try {
         await toggleProductComparison(state.pendingRemoval);
         state.pendingRemoval = null;
