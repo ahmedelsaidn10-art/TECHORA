@@ -25,7 +25,7 @@ export function renderFavoriteCard(product, isCompared) {
   setText(card, '[data-favorite-category]', categories[product.category] || product.category);
   setText(card, '[data-favorite-brand]', product.brand);
   setText(card, '[data-favorite-name]', product.name);
-  setText(card, '[data-favorite-rating]', product.rating);
+  setText(card, '[data-favorite-rating]', product.reviews ? product.rating : '\u2014');
   setText(card, '[data-favorite-reviews]', `(${product.reviews})`);
   setText(card, '[data-favorite-price]', new Intl.NumberFormat('ar-EG', {
     style: 'currency',

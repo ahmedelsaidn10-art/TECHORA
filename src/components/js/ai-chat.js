@@ -168,37 +168,34 @@ export function initAiChat() {
       }));
 
     try {
-      const response = await fetch('/api/chat', {
+      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') || ''}/api/ai/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages: history, language: isEnglish() ? 'en' : 'ar' }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'CHAT_ERROR');
-      addMessage('assistant', result.reply);
+      if (!response.ok) throw new Error(result?.data?.code || 'CHAT_UNAVAILABLE');
+      addMessage('assistant', result?.data?.reply || '');
     } catch (error) {
       const messagesByError = {
         CHAT_NOT_CONFIGURED: isEnglish()
-          ? 'The assistant needs a Groq API key. Add GROQ_API_KEY to the project .env file, then restart the app.'
-          : 'المساعد محتاج مفتاح Groq. ضيف GROQ_API_KEY في ملف .env وبعدها أعد تشغيل المشروع.',
+          ? 'The assistant needs an OpenRouter API key and model configured in the backend .env file.'
+          : 'المساعد محتاج إعداد مفتاح OpenRouter واسم الموديل في ملف .env بتاع الباك إند.',
         CHAT_RATE_LIMITED: isEnglish()
-          ? 'Too many messages in a short time. Please wait a moment and try again.'
-          : 'بعت رسائل كتير بسرعة. استنى شوية وجرب تاني.',
+          ? 'The AI service limit has been reached. Please try again later.'
+          : 'وصلنا لحد استخدام خدمة المساعد. جرّب تاني بعد شوية.',
         CHAT_INVALID_KEY: isEnglish()
-          ? 'The Groq API key was rejected. Check the key in .env and restart the app.'
-          : 'مفتاح Groq مرفوض. راجع المفتاح في ملف .env وأعد تشغيل المشروع.',
-        CHAT_NO_ACCESS: isEnglish()
-          ? 'This Groq key does not have access to the selected model. Check model access in your Groq console.'
-          : 'المفتاح مش عنده صلاحية للموديل المحدد. راجع صلاحيات الموديل في حساب Groq.',
+          ? 'The OpenRouter API key was rejected. Check the backend .env file.'
+          : 'مفتاح OpenRouter مرفوض. راجع ملف .env في الباك إند.',
+        CHAT_CREDITS_REQUIRED: isEnglish()
+          ? 'This request requires available OpenRouter credits.'
+          : 'الطلب ده محتاج رصيد متاح في OpenRouter.',
         CHAT_MODEL_UNAVAILABLE: isEnglish()
-          ? 'The selected Groq model is unavailable for this key. Check the model ID in .env.'
-          : 'موديل Groq المحدد مش متاح للمفتاح ده. راجع اسم الموديل في ملف .env.',
-        CHAT_REQUEST_REJECTED: isEnglish()
-          ? 'Groq rejected the request settings. Check the model and API settings, then try again.'
-          : 'Groq رفض إعدادات الطلب. راجع إعدادات المفتاح والموديل وجرب تاني.',
+          ? 'The configured OpenRouter model is unavailable.'
+          : 'موديل OpenRouter المحدد مش متاح حاليًا.',
         CHAT_NETWORK_ERROR: isEnglish()
-          ? 'The backend cannot reach Groq. Check your internet connection or firewall, then restart the app.'
-          : 'الباك إند مش قادر يوصل لـGroq. راجع اتصال الإنترنت أو إعدادات الجدار الناري، وبعدها أعد تشغيل المشروع.',
+          ? 'The backend cannot connect to OpenRouter. Check the backend connection.'
+          : 'الباك إند مش قادر يتصل بـOpenRouter. راجع اتصال الباك إند بالإنترنت.',
         CHAT_UNAVAILABLE: isEnglish()
           ? 'The assistant service is temporarily unavailable. Please try again shortly.'
           : 'خدمة المساعد مش متاحة مؤقتًا. جرّب تاني بعد شوية.',

@@ -1,10 +1,10 @@
-import { sampleReviews } from '../data/product-reviews.data.js';
 import { getProductById, getProducts } from '../services/products.service.js';
 import { getFavoriteIds, toggleFavorite } from '../services/favorites.service.js';
 import { getComparedProductIds, toggleProductComparison } from '../services/comparison.service.js';
 import { bindProductCards, renderProductCard, updateNavigationCounts, showComparisonLimitNotice } from '../../components/js/product-card.js';
+import { addProductReview, deleteProductReview, getProductReviews, updateProductReview } from '../services/reviews.service.js';
+import { localizedApiError } from '../services/api.service.js';
 
-const ratingPercentages = [68, 22, 7, 2, 1];
 const cloneTemplate = (id) => document.querySelector(`#${id}`).content.firstElementChild.cloneNode(true);
 const categories = { laptops: 'لابتوبات', smartphones: 'هواتف ذكية', tablets: 'أجهزة لوحية', headphones: 'سماعات', monitors: 'شاشات' };
 const specTitles = {
@@ -132,26 +132,69 @@ function renderHighlights(highlights) {
   });
 }
 
-function renderReviews(product) {
-  const reviews = sampleReviews[product.category] || sampleReviews.laptops;
+async function renderReviews(product) {
   const container = document.querySelector('#product-reviews');
+  const distribution = document.querySelector('#rating-distribution');
+  let reviewData = { reviews: [], averageRating: 0, totalReviews: 0 };
+  let loadError = false;
+
   container.replaceChildren();
-  reviews.forEach((review) => {
+  distribution.replaceChildren();
+
+  if (/^\d+$/.test(String(product.id))) {
+    try {
+      reviewData = await getProductReviews(product.id, 1, 50);
+    } catch {
+      loadError = true;
+    }
+  }
+
+  const average = reviewData.totalReviews ? reviewData.averageRating : '\u2014';
+  setText('[data-product-rating]', average);
+  setText('[data-product-review-count]', reviewData.totalReviews || 0);
+  setText('[data-review-average]', average);
+  setText('[data-review-total]', reviewData.totalReviews || 0);
+
+  reviewData.reviews.forEach((review) => {
     const card = cloneTemplate('review-template');
     setText('[data-review-name]', review.name, card);
     setText('[data-review-title]', review.title, card);
     setText('[data-review-text]', review.text, card);
+    const stars = card.querySelector('[aria-label]');
+    stars?.setAttribute('aria-label', review.rating + ' / 5');
+    if (stars) stars.textContent = '\u2605'.repeat(review.rating);
+    if (review.isMine) {
+      const actions = card.querySelector('[data-review-actions]');
+      actions.classList.remove('hidden');
+      actions.classList.add('flex');
+      card.querySelector('[data-edit-review]').addEventListener('click', () => {
+        document.dispatchEvent(new CustomEvent('techora:edit-review', { detail: review }));
+      });
+      card.querySelector('[data-delete-review]').addEventListener('click', () => {
+        document.dispatchEvent(new CustomEvent('techora:delete-review', { detail: review }));
+      });
+    }
     container.append(card);
   });
 
-  const distribution = document.querySelector('#rating-distribution');
-  distribution.replaceChildren();
-  ratingPercentages.forEach((percentage, index) => {
+  if (!reviewData.reviews.length) {
+    const message = document.createElement('p');
+    message.className = 'rounded-2xl border border-cream-400/60 bg-cream-200 p-5 text-sm text-olive-700 dark:border-charcoal-border dark:bg-charcoal-surface dark:text-cream-300 md:col-span-3';
+    message.textContent = loadError
+      ? 'Reviews could not be loaded. Please try again later.'
+      : 'There are no customer reviews for this product yet.';
+    container.append(message);
+  }
+
+  [5, 4, 3, 2, 1].forEach((rating) => {
+    const count = reviewData.reviews.filter((review) => Number(review.rating) === rating).length;
+    const percentage = reviewData.reviews.length
+      ? Math.round((count / reviewData.reviews.length) * 100)
+      : 0;
     const row = cloneTemplate('rating-row-template');
-    const stars = 5 - index;
-    setText('[data-rating-label]', `${stars} نجوم`, row);
-    setText('[data-rating-value]', `${percentage}%`, row);
-    row.querySelector('[data-rating-bar]').style.width = `${percentage}%`;
+    setText('[data-rating-label]', rating + ' / 5', row);
+    setText('[data-rating-value]', percentage + '%', row);
+    row.querySelector('[data-rating-bar]').style.width = percentage + '%';
     distribution.append(row);
   });
 }
@@ -250,12 +293,12 @@ export async function initProductDetailsPage() {
   setText('[data-product-brand]', product.brand);
   setText('[data-product-category]', categories[product.category] || product.category);
   setText('[data-product-name]', product.name);
-  setText('[data-product-rating]', product.rating);
-  setText('[data-product-review-count]', product.reviews);
+  setText('[data-product-rating]', '\u2014');
+  setText('[data-product-review-count]', 0);
   setText('[data-product-summary]', details.summary);
   setText('[data-product-price]', new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-EG' : 'ar-EG', { style: 'currency', currency: product.currency, maximumFractionDigits: 0 }).format(product.price));
-  setText('[data-review-average]', product.rating);
-  setText('[data-review-total]', product.reviews);
+  setText('[data-review-average]', '\u2014');
+  setText('[data-review-total]', 0);
   setText('[data-product-badge]', badges[product.badge] || product.badge || 'اختيار TECHORA');
 
   renderGallery(product);
@@ -263,8 +306,159 @@ export async function initProductDetailsPage() {
   renderSpecifications(details.specs);
   renderStories(details.stories);
   renderHighlights(details.highlights);
-  renderReviews(product);
+  await renderReviews(product);
+  initReviewDialog(product);
+  initDeleteReviewDialog(product);
   renderRelatedProducts(product, allProducts);
   void initProductActions(product);
   initGalleryZoom();
+}
+
+function initReviewDialog(product) {
+  const dialog = document.querySelector('#review-dialog');
+  const form = document.querySelector('#review-form');
+  const ratingGroup = document.querySelector('#review-rating');
+  const ratingInput = document.querySelector('#review-rating-value');
+  const note = document.querySelector('#review-preview-note');
+  const submitButton = form.querySelector('[type=submit]');
+  const closeDialog = () => dialog.close();
+  let editingReview = null;
+
+  document.querySelector('[data-review-product-name]').textContent = product.name;
+  ratingGroup.replaceChildren();
+  for (let rating = 1; rating <= 5; rating += 1) {
+    const star = document.createElement('button');
+    star.className = 'review-star';
+    star.type = 'button';
+    star.textContent = '★';
+    star.setAttribute('role', 'radio');
+    star.setAttribute('aria-label', document.documentElement.lang === 'ar' ? `${rating} \u0646\u062c\u0648\u0645` : `${rating} stars`);
+    star.setAttribute('aria-checked', 'false');
+    star.addEventListener('click', () => {
+      ratingInput.value = String(rating);
+      ratingGroup.querySelectorAll('button').forEach((item, index) => {
+        const selected = index < rating;
+        item.classList.toggle('is-selected', selected);
+        item.setAttribute('aria-checked', String(index + 1 === rating));
+      });
+    });
+    ratingGroup.append(star);
+  }
+
+  document.querySelector('#open-review-dialog').addEventListener('click', () => {
+    editingReview = null;
+    form.reset();
+    ratingInput.value = '0';
+    ratingGroup.querySelectorAll('button').forEach((star) => {
+      star.classList.remove('is-selected');
+      star.setAttribute('aria-checked', 'false');
+    });
+    submitButton.textContent = 'Submit review';
+    note.classList.add('hidden');
+    dialog.showModal();
+  });
+  document.addEventListener('techora:edit-review', (event) => {
+    editingReview = event.detail;
+    form.elements.title.value = editingReview.title || '';
+    form.elements.content.value = editingReview.text || '';
+    ratingInput.value = String(editingReview.rating);
+    ratingGroup.querySelectorAll('button').forEach((star, index) => {
+      const selected = index < editingReview.rating;
+      star.classList.toggle('is-selected', selected);
+      star.setAttribute('aria-checked', String(index + 1 === editingReview.rating));
+    });
+    submitButton.textContent = 'Save changes';
+    note.classList.add('hidden');
+    dialog.showModal();
+  });
+  document.querySelector('#close-review-dialog').addEventListener('click', closeDialog);
+  document.querySelector('#cancel-review-dialog').addEventListener('click', closeDialog);
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) closeDialog();
+  });
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (Number(ratingInput.value) === 0) {
+      note.textContent = document.documentElement.lang === 'en'
+        ? 'Choose a star rating before submitting.'
+        : '\u0627\u062e\u062a\u0631 \u062a\u0642\u064a\u064a\u0645\u064b\u0627 \u0628\u0627\u0644\u0646\u062c\u0648\u0645 \u0642\u0628\u0644 \u0627\u0644\u0625\u0631\u0633\u0627\u0644.';
+      note.classList.remove('hidden');
+      ratingGroup.querySelector('button')?.focus();
+      return;
+    }
+    if (!/^\d+$/.test(String(product.id))) {
+      note.textContent = document.documentElement.lang === 'en'
+        ? 'This product is not connected to the review catalog yet.'
+        : '\u0627\u0644\u0645\u0646\u062a\u062c \u0645\u0634 \u0645\u0631\u0628\u0648\u0637 \u0628\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u062a\u0642\u064a\u064a\u0645\u0627\u062a.';
+      note.classList.remove('hidden');
+      return;
+    }
+
+    submitButton.disabled = true;
+    try {
+      const reviewData = {
+        rating: Number(ratingInput.value),
+        title: form.elements.title.value.trim(),
+        text: form.elements.content.value.trim(),
+      };
+      if (editingReview) {
+        await updateProductReview(product.id, editingReview.id, reviewData);
+      } else {
+        await addProductReview(product.id, reviewData);
+      }
+      form.reset();
+      ratingInput.value = '0';
+      ratingGroup.querySelectorAll('button').forEach((star) => {
+        star.classList.remove('is-selected');
+        star.setAttribute('aria-checked', 'false');
+      });
+      editingReview = null;
+      submitButton.textContent = 'Submit review';
+      closeDialog();
+      await renderReviews(product);
+    } catch (error) {
+      note.textContent = error?.code === 'REVIEW_EXISTS'
+        ? (document.documentElement.lang === 'en'
+          ? 'You have already reviewed this product.'
+          : '\u0623\u0646\u062a \u0639\u0645\u0644\u062a \u062a\u0642\u064a\u064a\u0645 \u0644\u0644\u0645\u0646\u062a\u062c \u062f\u0647 \u0628\u0627\u0644\u0641\u0639\u0644.')
+        : localizedApiError(error);
+      note.classList.remove('hidden');
+    } finally {
+      submitButton.disabled = false;
+    }
+  });
+}
+
+function initDeleteReviewDialog(product) {
+  const dialog = document.querySelector('#delete-review-dialog');
+  const cancelButton = document.querySelector('#cancel-delete-review');
+  const confirmButton = document.querySelector('#confirm-delete-review');
+  const note = document.querySelector('#delete-review-note');
+  let selectedReview = null;
+
+  document.addEventListener('techora:delete-review', (event) => {
+    selectedReview = event.detail;
+    note.classList.add('hidden');
+    dialog.showModal();
+  });
+
+  cancelButton.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  confirmButton.addEventListener('click', async () => {
+    if (!selectedReview) return;
+    confirmButton.disabled = true;
+    try {
+      await deleteProductReview(product.id, selectedReview.id);
+      selectedReview = null;
+      dialog.close();
+      await renderReviews(product);
+    } catch (error) {
+      note.textContent = localizedApiError(error);
+      note.classList.remove('hidden');
+    } finally {
+      confirmButton.disabled = false;
+    }
+  });
 }

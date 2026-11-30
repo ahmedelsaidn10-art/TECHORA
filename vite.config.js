@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [tailwindcss()],
   server: {
     proxy: {
-      '/api': `http://127.0.0.1:${process.env.TECHORA_API_PORT || 3002}`,
+      '/api': process.env.TECHORA_API_URL || 'http://127.0.0.1:5001',
     },
   },
   build: {
@@ -23,6 +23,7 @@ export default defineConfig({
         favorites: resolve(import.meta.dirname, 'src/favorites.html'),
         login: resolve(import.meta.dirname, 'src/login.html'),
         register: resolve(import.meta.dirname, 'src/register.html'),
+        otp: resolve(import.meta.dirname, 'src/otp.html'),
       },
     },
   },

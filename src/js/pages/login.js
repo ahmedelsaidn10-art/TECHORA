@@ -5,6 +5,8 @@ import { renderFooter } from '../../components/js/footer.js';
 import { renderAiChat, initAiChat } from '../../components/js/ai-chat.js';
 import { updateNavigationCounts } from '../../components/js/product-card.js';
 import { isValidEmail, isValidPassword } from '../utils/validation.js';
+import { resendEmailCode, signIn } from '../services/auth.service.js';
+import { localizedApiError } from '../services/api.service.js';
 
 document.querySelector('#site-header').innerHTML = renderNavbar('login');
 document.querySelector('#site-footer').innerHTML = renderFooter();
@@ -44,6 +46,10 @@ function setFieldError(input, messageElement, message) {
 
 initLanguage();
 initThemeToggle();
+if (new URLSearchParams(window.location.search).get('verified') === '1') {
+  feedback.textContent = document.documentElement.lang === 'en' ? 'Email verified. Sign in to continue.' : '\u062a\u0645 \u062a\u0623\u0643\u064a\u062f \u0627\u0644\u0628\u0631\u064a\u062f. \u0633\u062c\u0644 \u0627\u0644\u062f\u062e\u0648\u0644 \u0639\u0634\u0627\u0646 \u062a\u0643\u0645\u0644.';
+  feedback.classList.remove('hidden');
+}
 
 document.querySelector('#login-panel').dir = document.documentElement.dir;
 document.querySelector('#showcase-panel').dir = document.documentElement.dir;
@@ -65,12 +71,31 @@ emailInput?.addEventListener('input', () => {
   feedback.classList.add('hidden');
 });
 
+document.querySelector('#send-login-otp')?.addEventListener('click', async (event) => {
+  const button = event.currentTarget;
+  const messages = errorMessages[document.documentElement.lang === 'en' ? 'en' : 'ar'];
+  const email = emailInput.value.trim();
+  emailInput.value = email;
+  const message = !email ? messages.emailRequired : !isValidEmail(email) ? messages.emailInvalid : '';
+  setFieldError(emailInput, emailError, message);
+  if (message) { emailInput.focus(); return; }
+  button.disabled = true;
+  feedback.classList.add('hidden');
+  try {
+    await resendEmailCode(email);
+    window.location.href = `/otp.html?flow=login&email=${encodeURIComponent(email)}`;
+  } catch (error) {
+    feedback.textContent = localizedApiError(error);
+    feedback.classList.remove('hidden');
+  } finally { button.disabled = false; }
+});
+
 passwordInput?.addEventListener('input', () => {
   setFieldError(passwordInput, passwordError, '');
   feedback.classList.add('hidden');
 });
 
-form?.addEventListener('submit', (event) => {
+form?.addEventListener('submit', async (event) => {
   event.preventDefault();
 
   const messages = errorMessages[document.documentElement.lang === 'en' ? 'en' : 'ar'];
@@ -98,8 +123,13 @@ form?.addEventListener('submit', (event) => {
     return;
   }
 
-  feedback.textContent = document.documentElement.lang === 'en'
-    ? 'Account sign-in will be available after a secure authentication system is connected.'
-    : 'تسجيل الدخول الحقيقي هيتاح بعد ربط نظام الحسابات الآمن.';
-  feedback.classList.remove('hidden');
+  const submitButton = form.querySelector('[type=submit]');
+  submitButton.disabled = true;
+  try {
+    await signIn({ email, password });
+    window.location.href = '/';
+  } catch (error) {
+    feedback.textContent = localizedApiError(error);
+    feedback.classList.remove('hidden');
+  } finally { submitButton.disabled = false; }
 });

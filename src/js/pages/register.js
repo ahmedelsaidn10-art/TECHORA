@@ -5,6 +5,8 @@ import { renderFooter } from '../../components/js/footer.js';
 import { renderAiChat, initAiChat } from '../../components/js/ai-chat.js';
 import { updateNavigationCounts } from '../../components/js/product-card.js';
 import { isValidEmail, isValidName, isValidPassword, passwordsMatch } from '../utils/validation.js';
+import { registerAccount } from '../services/auth.service.js';
+import { localizedApiError } from '../services/api.service.js';
 
 document.querySelector('#site-header').innerHTML = renderNavbar();
 document.querySelector('#site-footer').innerHTML = renderFooter();
@@ -88,7 +90,7 @@ if (document.documentElement.lang === 'en') {
   document.querySelector('meta[name="description"]').content = 'Create a TECHORA account to explore devices and compare specifications.';
 }
 
-form.addEventListener('submit', (event) => {
+form.addEventListener('submit', async (event) => {
   event.preventDefault();
 
   const messages = errors[document.documentElement.lang === 'en' ? 'en' : 'ar'];
@@ -131,8 +133,14 @@ form.addEventListener('submit', (event) => {
     return;
   }
 
-  feedback.textContent = document.documentElement.lang === 'en'
-    ? 'Account registration will be available after a secure authentication system is connected.'
-    : 'التسجيل الحقيقي هيتاح بعد ربط نظام الحسابات الآمن.';
-  feedback.classList.remove('hidden');
+  const submitButton = form.querySelector('[type=submit]');
+  submitButton.disabled = true;
+  feedback.classList.add('hidden');
+  try {
+    await registerAccount({ name, email, password });
+    window.location.href = `/otp.html?flow=register&email=${encodeURIComponent(email)}`;
+  } catch (error) {
+    feedback.textContent = localizedApiError(error);
+    feedback.classList.remove('hidden');
+  } finally { submitButton.disabled = false; }
 });

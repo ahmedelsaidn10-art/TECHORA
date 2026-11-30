@@ -1,3 +1,5 @@
+import { getCurrentUser, signOut } from '../../js/services/auth.service.js';
+
 import navbarTemplate from '../html/navbar.html?raw';
 
 const activeClasses = 'bg-olive-600 font-semibold text-cream-50 shadow-sm dark:bg-olive-400 dark:text-charcoal-bg';
@@ -10,6 +12,22 @@ export function renderNavbar(active = 'home') {
 }
 
 export function initNavbar() {
+  const loginLinks = [...document.querySelectorAll('[data-nav-link="login"]')];
+  getCurrentUser().then(() => {
+    loginLinks.forEach((link) => {
+      link.href = '#logout';
+      link.textContent = document.documentElement.lang === 'en' ? 'Sign out' : '\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062e\u0631\u0648\u062c';
+      link.addEventListener('click', async (event) => {
+        event.preventDefault();
+        try {
+          await signOut();
+          window.location.reload();
+        } catch {
+          // Keep the current page open if the backend cannot end the session.
+        }
+      });
+    });
+  }).catch(() => {});
   const button = document.querySelector('#mobile-menu-trigger');
   const panel = document.querySelector('#mobile-nav-panel');
   if (!button || !panel) return;
