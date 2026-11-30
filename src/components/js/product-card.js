@@ -3,7 +3,7 @@ import { getFavoriteCount, getFavoriteIds, toggleFavorite } from '../../js/servi
 import { getComparedProductIds, toggleProductComparison } from '../../js/services/comparison.service.js';
 import { redirectToLogin } from '../../js/services/auth.service.js';
 import { localizedApiError } from '../../js/services/api.service.js';
-import { setButtonLoading } from '../../js/utils/loading.js';
+import { setButtonIconLoading, setButtonLoading } from '../../js/utils/loading.js';
 
 const money = (value, currency) => new Intl.NumberFormat('ar-EG', {
   style: 'currency', currency, maximumFractionDigits: 0,
@@ -100,7 +100,9 @@ export function bindProductCards(root = document) {
   root.querySelectorAll('[data-product-action]').forEach((button) => {
     button.addEventListener('click', async () => {
       const toggle = button.dataset.productAction === 'favorite' ? toggleFavorite : toggleProductComparison;
-      const stopLoading = setButtonLoading(button, document.documentElement.lang === 'en' ? 'Saving…' : '\u062c\u0627\u0631\u064d \u0627\u0644\u062d\u0641\u0638…');
+      const stopLoading = button.dataset.productAction === 'favorite'
+        ? setButtonIconLoading(button)
+        : setButtonLoading(button, document.documentElement.lang === 'en' ? 'Saving…' : 'جارٍ الحفظ…');
       try {
         const result = await toggle(button.dataset.productId);
         if (result.limitReached) { showComparisonLimitNotice(); return; }

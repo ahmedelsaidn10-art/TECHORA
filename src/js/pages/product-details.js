@@ -6,7 +6,7 @@ import { addProductReview, deleteProductReview, getAllProductReviews, updateProd
 import { localizedApiError } from '../services/api.service.js';
 import { redirectToLogin } from '../services/auth.service.js';
 import { showLoadingState } from '../utils/loading.js';
-import { setButtonLoading } from '../utils/loading.js';
+import { setButtonIconLoading, setButtonLoading } from '../utils/loading.js';
 
 const cloneTemplate = (id) => document.querySelector(`#${id}`).content.firstElementChild.cloneNode(true);
 const categories = { laptops: 'لابتوبات', smartphones: 'هواتف ذكية', tablets: 'أجهزة لوحية', headphones: 'سماعات', monitors: 'شاشات' };
@@ -240,7 +240,7 @@ async function initProductActions(product) {
   setToggleState(compareButton, compareActive, compareActive ? 'إزالة من المقارنة' : 'أضف للمقارنة', 'compare_arrows');
 
   favoriteButton.addEventListener('click', async () => {
-    const stopLoading = setButtonLoading(favoriteButton, document.documentElement.lang === 'en' ? 'Saving\u2026' : '\u062c\u0627\u0631\u064d \u0627\u0644\u062d\u0641\u0638?');
+    const stopLoading = setButtonIconLoading(favoriteButton);
     try {
       const result = await toggleFavorite(product.id);
       setToggleState(favoriteButton, result.active, result.active ? '\u0625\u0632\u0627\u0644\u0629 \u0645\u0646 \u0627\u0644\u0645\u0641\u0636\u0644\u0629' : '\u0623\u0636\u0641 \u0644\u0644\u0645\u0641\u0636\u0644\u0629', result.active ? 'favorite' : 'favorite_border');

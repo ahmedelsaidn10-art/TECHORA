@@ -26,3 +26,25 @@ export function setButtonLoading(button, message) {
     button.removeAttribute('aria-busy');
   };
 }
+
+export function setButtonIconLoading(button) {
+  const originalContent = button.innerHTML;
+  const wasDisabled = button.disabled;
+  const icon = button.querySelector('.material-symbols-outlined');
+
+  button.disabled = true;
+  button.setAttribute('aria-busy', 'true');
+
+  if (icon) {
+    const spinner = document.createElement('span');
+    spinner.className = 'inline-block h-4 w-4 animate-spin rounded-full border-2 border-current/30 border-t-current';
+    spinner.setAttribute('aria-hidden', 'true');
+    icon.replaceWith(spinner);
+  }
+
+  return () => {
+    button.innerHTML = originalContent;
+    button.disabled = wasDisabled;
+    button.removeAttribute('aria-busy');
+  };
+}
