@@ -1,5 +1,6 @@
 import aiChatTemplate from '../html/ai-chat.html?raw';
-import { setButtonLoading } from '../../js/utils/loading.js';
+import { getProducts } from '../../js/services/products.service.js';
+import { setButtonIconLoading } from '../../js/utils/loading.js';
 
 export function renderAiChat() {
   return aiChatTemplate;
@@ -38,6 +39,18 @@ export function initAiChat() {
   }
 
   const greeting = messages.innerHTML;
+  let products = [];
+  let productsLoaded = false;
+
+  const loadProducts = async () => {
+    if (productsLoaded) return;
+    productsLoaded = true;
+    try {
+      products = await getProducts('EGP');
+    } catch {
+      products = [];
+    }
+  };
 
   const saveChatState = () => {
     if (panel.classList.contains('hidden')) return;
@@ -158,7 +171,7 @@ export function initAiChat() {
     input.value = '';
     input.disabled = true;
     const submitButton = form.querySelector('button[type="submit"]');
-    const stopLoading = setButtonLoading(submitButton, isEnglish() ? 'Thinking\u2026' : '\u062c\u0627\u0631\u064d \u0627\u0644\u062a\u0641\u0643\u064a\u0631\u2026');
+    const stopLoading = setButtonIconLoading(submitButton);
     if (status) status.textContent = isEnglish() ? 'TECHORA is thinking…' : 'مساعد TECHORA بيفكر…';
 
     const history = [...messages.querySelectorAll('.chat-message-user, .chat-message-assistant')]
@@ -176,6 +189,7 @@ export function initAiChat() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result?.data?.code || 'CHAT_UNAVAILABLE');
+      await loadProducts();
       addMessage('assistant', result?.data?.reply || '');
     } catch (error) {
       const messagesByError = {
