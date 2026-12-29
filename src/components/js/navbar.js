@@ -34,7 +34,19 @@ export function initNavbar() {
   }).catch(() => {});
   const button = document.querySelector('#mobile-menu-trigger');
   const panel = document.querySelector('#mobile-nav-panel');
+  const scrim = document.querySelector('#mobile-nav-scrim');
   if (!button || !panel) return;
+
+  const closeMenu = () => {
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-label', document.documentElement.lang === 'en' ? 'Open navigation menu' : 'فتح قائمة التنقل');
+    button.querySelector('[data-menu-icon]').textContent = 'menu';
+    panel.classList.add('hidden');
+    panel.classList.remove('flex');
+    panel.setAttribute('aria-hidden', 'true');
+    scrim?.classList.add('hidden');
+    document.body.classList.remove('overflow-hidden');
+  };
 
   button.addEventListener('click', () => {
     const isOpen = button.getAttribute('aria-expanded') === 'true';
@@ -46,5 +58,11 @@ export function initNavbar() {
     button.querySelector('[data-menu-icon]').textContent = isOpen ? 'menu' : 'close';
     panel.classList.toggle('hidden', isOpen);
     panel.classList.toggle('flex', !isOpen);
+    panel.setAttribute('aria-hidden', String(isOpen));
+    scrim?.classList.toggle('hidden', isOpen);
+    document.body.classList.toggle('overflow-hidden', !isOpen);
   });
+  scrim?.addEventListener('click', closeMenu);
+  panel.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeMenu(); });
 }

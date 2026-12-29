@@ -4,14 +4,11 @@ import { getComparedProductIds, toggleProductComparison } from '../../js/service
 import { redirectToLogin } from '../../js/services/auth.service.js';
 import { localizedApiError } from '../../js/services/api.service.js';
 import { setButtonIconLoading } from '../../js/utils/loading.js';
-
-const money = (value, currency) => new Intl.NumberFormat('ar-EG', {
-  style: 'currency', currency, maximumFractionDigits: 0,
-}).format(value);
+import { formatEgyptianPrice } from '../../js/utils/format-price.js';
 
 const badges = { "Editor's pick": 'اختيار المحرر', 'Editor’s pick': 'اختيار المحرر', 'Top rated': 'الأعلى تقييمًا', 'Best value': 'أفضل قيمة', 'New arrival': 'وصل حديثًا' };
 
-export function renderProductCard(product, currency = product.currency || 'USD') {
+export function renderProductCard(product, currency = product.currency || 'EGP') {
   const template = document.createElement('template');
   template.innerHTML = productCardTemplate.trim();
   const card = template.content.firstElementChild;
@@ -26,7 +23,7 @@ export function renderProductCard(product, currency = product.currency || 'USD')
   card.querySelector('[data-product-rating]').textContent = product.reviews ? product.rating : '\u2014';
   card.querySelector('[data-product-reviews]').textContent = `(${product.reviews})`;
   card.querySelector('[data-product-specs]').textContent = product.specs;
-  card.querySelector('[data-product-price]').textContent = money(product.price, currency);
+  card.querySelector('[data-product-price]').textContent = formatEgyptianPrice(product.price, document.documentElement.lang);
   card.querySelector('[data-product-details]').href = detailsUrl;
 
   const badge = card.querySelector('[data-product-badge]');

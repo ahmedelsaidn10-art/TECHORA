@@ -5,11 +5,10 @@ import { updateNavigationCounts } from './product-card.js';
 import { showLoadingState } from '../../js/utils/loading.js';
 import { localizedApiError } from '../../js/services/api.service.js';
 import { setButtonIconLoading } from '../../js/utils/loading.js';
+import { formatEgyptianPrice } from '../../js/utils/format-price.js';
 
 const state = { products: [], selected: [], pendingRemoval: null, highlightDifferences: true, differencesOnly: false, allExpanded: true };
-const formatPrice = (price) => new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-EG' : 'ar-EG', {
-  style: 'currency', currency: 'EGP', maximumFractionDigits: 0,
-}).format(price);
+const formatPrice = (price) => formatEgyptianPrice(price, document.documentElement.lang);
 
 function escapeHtml(value = '') {
   return String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);

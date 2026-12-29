@@ -9,7 +9,7 @@ export async function initHomePage() {
   const stopLoading = showLoadingState(grid, document.documentElement.lang === 'en' ? 'Loading products…' : '\u062c\u0627\u0631\u064d \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a…');
 
   try {
-    const products = await getProducts('USD');
+    const products = await getProducts('EGP');
     stopLoading();
     grid.innerHTML = products.slice(0, 3).map((product) => renderProductCard(product)).join('');
     bindProductCards(grid);

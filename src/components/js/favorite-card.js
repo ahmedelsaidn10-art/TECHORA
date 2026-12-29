@@ -1,4 +1,5 @@
 import favoriteCardTemplate from '../html/favorite-card.html?raw';
+import { formatEgyptianPrice } from '../../js/utils/format-price.js';
 
 const categories = { laptops: 'لابتوبات', smartphones: 'هواتف ذكية', tablets: 'أجهزة لوحية', headphones: 'سماعات', monitors: 'شاشات' };
 
@@ -27,11 +28,7 @@ export function renderFavoriteCard(product, isCompared) {
   setText(card, '[data-favorite-name]', product.name);
   setText(card, '[data-favorite-rating]', product.reviews ? product.rating : '\u2014');
   setText(card, '[data-favorite-reviews]', `(${product.reviews})`);
-  setText(card, '[data-favorite-price]', new Intl.NumberFormat('ar-EG', {
-    style: 'currency',
-    currency: product.currency || 'EGP',
-    maximumFractionDigits: 0,
-  }).format(product.price));
+  setText(card, '[data-favorite-price]', formatEgyptianPrice(product.price, document.documentElement.lang));
 
   const specs = card.querySelector('[data-favorite-specs]');
   (product.details?.quickSpecs || [product.specs]).slice(0, 4).forEach((spec) => {

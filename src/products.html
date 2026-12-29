@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
@@ -17,7 +17,7 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Material+Symbols+Outlined:FILL@0..1&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Material+Symbols+Outlined:FILL@0..1&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/css/input.css" />
   </head>
   <body class="min-h-screen bg-cream-100 text-olive-900 antialiased selection:bg-olive-600 selection:text-white transition-colors duration-300 dark:bg-charcoal-bg dark:text-cream-100">
@@ -32,9 +32,9 @@
 
       <section class="bg-cream-50 py-4 dark:bg-charcoal-bg"><div class="mx-auto max-w-7xl px-5 lg:px-10"><div class="flex gap-2 overflow-x-auto pb-1 hide-scrollbar" id="category-pills" aria-label="أقسام المنتجات"></div></div></section>
 
-      <section class="bg-cream-200/60 py-4 dark:bg-charcoal-surface/60"><div class="mx-auto flex max-w-7xl flex-col gap-3 px-5 md:flex-row md:items-center md:justify-between lg:px-10">
-        <div class="relative w-full max-w-xl"><label class="sr-only" for="product-search-input">ابحث عن المنتجات</label><span class="material-symbols-outlined pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-olive-700" aria-hidden="true">search</span><input class="w-full rounded-xl bg-cream-50 py-3 pl-11 pr-11 text-sm text-olive-900 shadow-sm outline-none focus:ring-2 focus:ring-olive-500 dark:bg-charcoal-bg dark:text-cream-50" id="product-search-input" placeholder="ابحث باسم المنتج أو العلامة التجارية أو الموديل..." type="search" /><button class="absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-full p-1 text-olive-700 hover:bg-cream-300 dark:text-cream-300" id="search-clear-btn" type="button" aria-label="مسح البحث"><span class="material-symbols-outlined text-base" aria-hidden="true">close</span></button></div>
-        <div class="flex items-center justify-between gap-3 md:justify-end"><button class="secondary-button !py-3 lg:hidden" id="open-filter-drawer-btn" type="button"><span class="material-symbols-outlined" aria-hidden="true">tune</span>الفلاتر</button><label class="sr-only" for="sort-select">ترتيب المنتجات</label><select class="rounded-xl bg-cream-50 px-4 py-3 text-sm text-olive-800 shadow-sm outline-none dark:bg-charcoal-bg dark:text-cream-50" id="sort-select"><option value="recommended">الأكثر ملاءمة</option><option value="price-asc">السعر: من الأقل للأعلى</option><option value="price-desc">السعر: من الأعلى للأقل</option><option value="rating">الأعلى تقييمًا</option><option value="newest">أحدث المنتجات</option></select><span class="hidden text-xs text-olive-700 sm:inline dark:text-cream-300" id="results-count-text"></span></div>
+      <section class="catalog-toolbar bg-cream-200/60 py-4 dark:bg-charcoal-surface/60"><div class="mx-auto flex max-w-7xl flex-col gap-3 px-5 md:flex-row md:items-center md:justify-between lg:px-10">
+        <div class="catalog-search relative w-full max-w-xl"><label class="sr-only" for="product-search-input">ابحث عن المنتجات</label><span class="material-symbols-outlined pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-olive-700" aria-hidden="true">search</span><input class="w-full rounded-xl bg-cream-50 py-3 pl-11 pr-11 text-sm text-olive-900 shadow-sm outline-none focus:ring-2 focus:ring-olive-500 dark:bg-charcoal-bg dark:text-cream-50" id="product-search-input" placeholder="ابحث باسم المنتج أو العلامة التجارية أو الموديل..." type="search" /><button class="absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-full p-1 text-olive-700 hover:bg-cream-300 dark:text-cream-300" id="search-clear-btn" type="button" aria-label="مسح البحث"><span class="material-symbols-outlined text-base" aria-hidden="true">close</span></button></div>
+        <div class="catalog-mobile-actions flex items-center justify-between gap-3 md:justify-end"><button class="secondary-button !py-3 lg:hidden" id="open-filter-drawer-btn" type="button"><span class="material-symbols-outlined" aria-hidden="true">tune</span>الفلاتر</button><label class="sr-only" for="sort-select">ترتيب المنتجات</label><select class="rounded-xl bg-cream-50 px-4 py-3 text-sm text-olive-800 shadow-sm outline-none dark:bg-charcoal-bg dark:text-cream-50" id="sort-select"><option value="recommended">الأكثر ملاءمة</option><option value="price-asc">السعر: من الأقل للأعلى</option><option value="price-desc">السعر: من الأعلى للأقل</option><option value="rating">الأعلى تقييمًا</option><option value="newest">أحدث المنتجات</option></select><span class="hidden text-xs text-olive-700 sm:inline dark:text-cream-300" id="results-count-text"></span></div>
       </div></section>
 
       <section class="mx-auto w-full max-w-7xl px-5 py-9 lg:px-10"><div class="grid items-start gap-7 lg:grid-cols-12">

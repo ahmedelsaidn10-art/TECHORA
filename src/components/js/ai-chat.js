@@ -1,6 +1,7 @@
 import aiChatTemplate from '../html/ai-chat.html?raw';
 import { getProducts } from '../../js/services/products.service.js';
 import { setButtonIconLoading } from '../../js/utils/loading.js';
+import { formatEgyptianPrice } from '../../js/utils/format-price.js';
 
 export function renderAiChat() {
   return aiChatTemplate;
@@ -123,9 +124,7 @@ export function initAiChat() {
     details.className = 'mt-2 flex items-center justify-between gap-2 text-xs';
     const price = document.createElement('span');
     price.className = 'font-bold';
-    price.textContent = new Intl.NumberFormat(isEnglish() ? 'en-EG' : 'ar-EG', {
-      style: 'currency', currency: 'EGP', maximumFractionDigits: 0,
-    }).format(product.priceEgp);
+    price.textContent = formatEgyptianPrice(product.priceEgp, document.documentElement.lang);
     const rating = document.createElement('span');
     rating.className = 'shrink-0 text-olive-700 dark:text-cream-200';
     rating.textContent = `★ ${product.rating}`;

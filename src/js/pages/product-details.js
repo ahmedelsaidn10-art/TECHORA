@@ -7,6 +7,7 @@ import { localizedApiError } from '../services/api.service.js';
 import { redirectToLogin } from '../services/auth.service.js';
 import { showLoadingState } from '../utils/loading.js';
 import { setButtonIconLoading, setButtonLoading } from '../utils/loading.js';
+import { formatEgyptianPrice } from '../utils/format-price.js';
 
 const cloneTemplate = (id) => document.querySelector(`#${id}`).content.firstElementChild.cloneNode(true);
 const categories = { laptops: 'لابتوبات', smartphones: 'هواتف ذكية', tablets: 'أجهزة لوحية', headphones: 'سماعات', monitors: 'شاشات' };
@@ -47,6 +48,19 @@ function renderGallery(product) {
   const mainImage = document.querySelector('#main-product-gallery-img');
   const caption = document.querySelector('#gallery-angle-caption');
   const thumbnails = document.querySelector('#gallery-thumbnails');
+  let activeIndex = 0;
+  const selectImage = (index) => {
+    activeIndex = (index + images.length) % images.length;
+    mainImage.src = images[activeIndex].src;
+    mainImage.alt = images[activeIndex].alt;
+    caption.textContent = document.documentElement.lang === 'en'
+      ? `Photo ${String(activeIndex + 1).padStart(2, '0')}`
+      : `الصورة ${String(activeIndex + 1).padStart(2, '0')}`;
+    thumbnails.querySelectorAll('button').forEach((item, itemIndex) => {
+      item.classList.toggle('ring-2', itemIndex === activeIndex);
+      item.classList.toggle('ring-olive-600', itemIndex === activeIndex);
+    });
+  };
   mainImage.src = images[0].src;
   mainImage.alt = images[0].alt;
   caption.textContent = 'الصورة 01';
@@ -60,15 +74,17 @@ function renderGallery(product) {
     const imageLabel = `الصورة ${String(index + 1).padStart(2, '0')}`;
     button.querySelector('[data-thumb-label]').textContent = imageLabel;
     if (index === 0) button.classList.add('ring-2', 'ring-olive-600');
-    button.addEventListener('click', () => {
-      mainImage.src = image.src;
-      mainImage.alt = image.alt;
-      caption.textContent = imageLabel;
-      thumbnails.querySelectorAll('button').forEach((item) => item.classList.remove('ring-2', 'ring-olive-600'));
-      button.classList.add('ring-2', 'ring-olive-600');
-    });
+    button.addEventListener('click', () => selectImage(index));
     thumbnails.append(button);
   });
+
+  let touchStartX = 0;
+  const gallery = mainImage.closest('.group');
+  gallery.addEventListener('touchstart', (event) => { touchStartX = event.changedTouches[0].clientX; }, { passive: true });
+  gallery.addEventListener('touchend', (event) => {
+    const delta = event.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(delta) > 40) selectImage(activeIndex + (delta < 0 ? 1 : -1));
+  }, { passive: true });
 }
 
 function renderQuickSpecs(quickSpecs) {
@@ -334,7 +350,9 @@ export async function initProductDetailsPage() {
   setText('[data-product-rating]', '\u2014');
   setText('[data-product-review-count]', 0);
   setText('[data-product-summary]', details.summary);
-  setText('[data-product-price]', new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-EG' : 'ar-EG', { style: 'currency', currency: product.currency, maximumFractionDigits: 0 }).format(product.price));
+  const price = formatEgyptianPrice(product.price, document.documentElement.lang);
+  setText('[data-product-price]', price);
+  setText('[data-mobile-product-price]', price);
   setText('[data-review-average]', '\u2014');
   setText('[data-review-total]', 0);
   setText('[data-product-badge]', badges[product.badge] || product.badge || 'اختيار TECHORA');
