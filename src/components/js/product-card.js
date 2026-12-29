@@ -6,16 +6,17 @@ import { localizedApiError } from '../../js/services/api.service.js';
 import { setButtonIconLoading } from '../../js/utils/loading.js';
 import { formatEgyptianPrice } from '../../js/utils/format-price.js';
 
-const badges = { "Editor's pick": 'اختيار المحرر', 'Editor’s pick': 'اختيار المحرر', 'Top rated': 'الأعلى تقييمًا', 'Best value': 'أفضل قيمة', 'New arrival': 'وصل حديثًا' };
-
 export function renderProductCard(product, currency = product.currency || 'EGP') {
   const template = document.createElement('template');
   template.innerHTML = productCardTemplate.trim();
   const card = template.content.firstElementChild;
   const detailsUrl = `/product-details.html?id=${encodeURIComponent(product.id)}`;
 
-  card.querySelector('[data-product-image]').src = product.image;
-  card.querySelector('[data-product-image]').alt = product.name;
+  const image = card.querySelector('[data-product-image]');
+  image.src = product.image;
+  image.alt = product.name;
+  image.decoding = 'async';
+  image.sizes = '(max-width: 639px) 48vw, (max-width: 1279px) 42vw, 280px';
   card.querySelector('[data-product-link]').href = detailsUrl;
   card.querySelector('[data-product-name-link]').textContent = product.name;
   card.querySelector('[data-product-name-link]').href = detailsUrl;
@@ -25,12 +26,6 @@ export function renderProductCard(product, currency = product.currency || 'EGP')
   card.querySelector('[data-product-specs]').textContent = product.specs;
   card.querySelector('[data-product-price]').textContent = formatEgyptianPrice(product.price, document.documentElement.lang);
   card.querySelector('[data-product-details]').href = detailsUrl;
-
-  const badge = card.querySelector('[data-product-badge]');
-  if (product.badge) {
-    badge.textContent = badges[product.badge] || product.badge;
-    badge.classList.remove('hidden');
-  }
 
   card.querySelectorAll('[data-product-action]').forEach((button) => { button.dataset.productId = product.id; });
   return card.outerHTML;

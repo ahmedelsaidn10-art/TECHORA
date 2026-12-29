@@ -34,9 +34,6 @@ function renderFilters() {
     `<label class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-sm text-olive-700 hover:bg-cream-300 dark:text-cream-200 dark:hover:bg-charcoal-elevated"><input class="accent-olive-600" type="radio" name="${device}-category" value="${id}" ${state.category === id ? 'checked' : ''}>${name}</label>`
   )).join('');
 
-  document.querySelector('#category-pills').innerHTML = categoryItems.map(({ id, name }) => (
-    `<button class="filter-chip category-pill ${state.category === id ? 'is-selected' : ''}" data-category="${id}" type="button" aria-pressed="${state.category === id}">${name}</button>`
-  )).join('');
   document.querySelector('#desktop-category-filters').innerHTML = categoryMarkup('desktop');
   document.querySelector('#mobile-category-filters').innerHTML = categoryMarkup('mobile');
 
@@ -92,6 +89,7 @@ function render() {
   const first = state.total ? (state.page - 1) * PRODUCTS_PAGE_SIZE + 1 : 0;
   const last = Math.min(state.page * PRODUCTS_PAGE_SIZE, state.total);
   document.querySelector('#results-count-text').textContent = `${text('Showing', 'عرض')} ${first}–${last} ${text('of', 'من')} ${state.total} ${text('products', 'منتج')}`;
+  document.querySelector('#mobile-apply-btn').textContent = text(`Show ${state.total} results`, `عرض ${state.total} نتيجة`);
   emptyState.classList.toggle('hidden', state.total > 0);
   if (!state.total) {
     emptyState.querySelector('h2').textContent = text('No products found', 'مفيش منتجات');
@@ -208,17 +206,25 @@ function initMobileDrawer() {
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setOpen(false); });
   document.querySelector('#mobile-apply-btn').addEventListener('click', () => setOpen(false));
   document.querySelector('#mobile-reset-btn').addEventListener('click', resetFilters);
+  let touchStartY = 0;
+  panel.addEventListener('touchstart', (event) => { touchStartY = event.changedTouches[0].clientY; }, { passive: true });
+  panel.addEventListener('touchend', (event) => {
+    if (event.changedTouches[0].clientY - touchStartY > 70) setOpen(false);
+  }, { passive: true });
 }
 
 export async function initProductsPage() {
   renderFilters();
   await loadProducts(1, true);
+  const requestedCategory = new URLSearchParams(window.location.search).get('category');
+  const matchingCategory = categoryItems.find(({ value }) => value && value.toLowerCase() === requestedCategory?.toLowerCase());
+  if (matchingCategory) {
+    state.category = matchingCategory.id;
+    syncInputs();
+    await loadProducts(1);
+  }
   initMobileDrawer();
 
-  document.querySelector('#category-pills').addEventListener('click', (event) => {
-    const button = event.target.closest('[data-category]');
-    if (button) setCategory(button.dataset.category);
-  });
   document.addEventListener('change', (event) => {
     const input = event.target;
     if (input.matches('input[type="radio"][name$="-category"]')) setCategory(input.value);
@@ -233,6 +239,9 @@ export async function initProductsPage() {
     window.clearTimeout(searchTimer);
     searchTimer = window.setTimeout(() => void loadProducts(1), 300);
   });
+  if (new URLSearchParams(window.location.search).get('focusSearch') === '1') {
+    document.querySelector('#product-search-input').focus({ preventScroll: true });
+  }
   document.querySelector('#search-clear-btn').addEventListener('click', () => {
     state.search = '';
     syncInputs();

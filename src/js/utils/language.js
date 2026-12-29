@@ -85,7 +85,7 @@ function translateElement(element, language) {
 }
 
 export function initLanguage() {
-  const button = document.querySelector('#language-toggle-btn');
+  const buttons = document.querySelectorAll('.language-toggle');
   const language = getLanguage();
   document.documentElement.lang = language;
   document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
@@ -99,7 +99,7 @@ export function initLanguage() {
   translateElement(document.body, language);
   document.title = translateValue(document.title, language);
 
-  if (button) {
+  buttons.forEach((button) => {
     const updateButton = () => {
       const currentLanguage = getLanguage();
       const currentLabel = button.querySelector('[data-language-current]');
@@ -121,7 +121,7 @@ export function initLanguage() {
       localStorage.setItem(STORAGE_KEY, nextLanguage);
       window.location.reload();
     });
-  }
+  });
 
   const observer = new MutationObserver((changes) => {
     const currentLanguage = getLanguage();

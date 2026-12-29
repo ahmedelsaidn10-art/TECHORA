@@ -36,8 +36,6 @@ const specLabels = {
   Contrast: 'التباين', 'Color coverage': 'نطاق الألوان', 'Response time': 'زمن الاستجابة',
   Ergonomics: 'إمكانية الضبط', Stand: 'الحامل', Resolution: 'الدقة', 'Viewing angle': 'زاوية الرؤية',
 };
-const badges = { "Editor's pick": 'اختيار المحرر', 'Editor’s pick': 'اختيار المحرر', 'Top rated': 'الأعلى تقييمًا', 'Best value': 'أفضل قيمة', 'New arrival': 'وصل حديثًا' };
-
 function setText(selector, value, root = document) {
   const element = root.querySelector(selector);
   if (element) element.textContent = value;
@@ -63,6 +61,8 @@ function renderGallery(product) {
   };
   mainImage.src = images[0].src;
   mainImage.alt = images[0].alt;
+  mainImage.decoding = 'async';
+  mainImage.sizes = '(max-width: 767px) 100vw, 58vw';
   caption.textContent = 'الصورة 01';
   thumbnails.replaceChildren();
 
@@ -71,6 +71,8 @@ function renderGallery(product) {
     const thumbnail = button.querySelector('[data-thumb-image]');
     thumbnail.src = image.src;
     thumbnail.alt = image.alt;
+    thumbnail.decoding = 'async';
+    thumbnail.sizes = '56px';
     const imageLabel = `الصورة ${String(index + 1).padStart(2, '0')}`;
     button.querySelector('[data-thumb-label]').textContent = imageLabel;
     if (index === 0) button.classList.add('ring-2', 'ring-olive-600');
@@ -355,8 +357,6 @@ export async function initProductDetailsPage() {
   setText('[data-mobile-product-price]', price);
   setText('[data-review-average]', '\u2014');
   setText('[data-review-total]', 0);
-  setText('[data-product-badge]', badges[product.badge] || product.badge || 'اختيار TECHORA');
-
   renderGallery(product);
   renderQuickSpecs(details.quickSpecs);
   renderSpecifications(details.specs);
