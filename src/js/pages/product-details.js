@@ -46,25 +46,36 @@ function renderGallery(product) {
   const mainImage = document.querySelector('#main-product-gallery-img');
   const caption = document.querySelector('#gallery-angle-caption');
   const thumbnails = document.querySelector('#gallery-thumbnails');
+  const dots = document.querySelector('#gallery-dots');
   let activeIndex = 0;
   const selectImage = (index) => {
     activeIndex = (index + images.length) % images.length;
     mainImage.src = images[activeIndex].src;
     mainImage.alt = images[activeIndex].alt;
+    const current = String(activeIndex + 1).padStart(2, '0');
+    const total = String(images.length).padStart(2, '0');
     caption.textContent = document.documentElement.lang === 'en'
-      ? `Photo ${String(activeIndex + 1).padStart(2, '0')}`
-      : `الصورة ${String(activeIndex + 1).padStart(2, '0')}`;
+      ? `Photo ${current} / ${total}`
+      : `\u0627\u0644\u0635\u0648\u0631\u0629 ${current} / ${total}`;
     thumbnails.querySelectorAll('button').forEach((item, itemIndex) => {
       item.classList.toggle('ring-2', itemIndex === activeIndex);
       item.classList.toggle('ring-olive-600', itemIndex === activeIndex);
     });
+    dots.querySelectorAll('span').forEach((dot, dotIndex) => dot.classList.toggle('is-active', dotIndex === activeIndex));
   };
   mainImage.src = images[0].src;
   mainImage.alt = images[0].alt;
   mainImage.decoding = 'async';
   mainImage.sizes = '(max-width: 767px) 100vw, 58vw';
-  caption.textContent = 'الصورة 01';
+  caption.textContent = document.documentElement.lang === 'en'
+    ? `Photo 01 / ${String(images.length).padStart(2, '0')}`
+    : `\u0627\u0644\u0635\u0648\u0631\u0629 01 / ${String(images.length).padStart(2, '0')}`;
   thumbnails.replaceChildren();
+  dots.replaceChildren(...images.map((_, index) => {
+    const dot = document.createElement('span');
+    if (index === 0) dot.classList.add('is-active');
+    return dot;
+  }));
 
   images.forEach((image, index) => {
     const button = cloneTemplate('gallery-thumb-template');
@@ -73,7 +84,7 @@ function renderGallery(product) {
     thumbnail.alt = image.alt;
     thumbnail.decoding = 'async';
     thumbnail.sizes = '56px';
-    const imageLabel = `الصورة ${String(index + 1).padStart(2, '0')}`;
+    const imageLabel = `\u0627\u0644\u0635\u0648\u0631\u0629 ${String(index + 1).padStart(2, '0')}`;
     button.querySelector('[data-thumb-label]').textContent = imageLabel;
     if (index === 0) button.classList.add('ring-2', 'ring-olive-600');
     button.addEventListener('click', () => selectImage(index));

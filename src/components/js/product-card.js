@@ -6,7 +6,7 @@ import { localizedApiError } from '../../js/services/api.service.js';
 import { setButtonIconLoading } from '../../js/utils/loading.js';
 import { formatEgyptianPrice } from '../../js/utils/format-price.js';
 
-export function renderProductCard(product, currency = product.currency || 'EGP') {
+export function renderProductCard(product, currency = product.currency || 'EGP', { priority = false } = {}) {
   const template = document.createElement('template');
   template.innerHTML = productCardTemplate.trim();
   const card = template.content.firstElementChild;
@@ -17,6 +17,8 @@ export function renderProductCard(product, currency = product.currency || 'EGP')
   image.alt = product.name;
   image.decoding = 'async';
   image.sizes = '(max-width: 639px) 48vw, (max-width: 1279px) 42vw, 280px';
+  image.loading = priority ? 'eager' : 'lazy';
+  if (priority) image.fetchPriority = 'high';
   card.querySelector('[data-product-link]').href = detailsUrl;
   card.querySelector('[data-product-name-link]').textContent = product.name;
   card.querySelector('[data-product-name-link]').href = detailsUrl;

@@ -83,7 +83,8 @@ function render() {
     return;
   }
 
-  grid.innerHTML = state.products.map((product) => renderProductCard(product, 'EGP')).join('');
+  const firstRowCount = window.matchMedia('(max-width: 767px)').matches ? 2 : 4;
+  grid.innerHTML = state.products.map((product, index) => renderProductCard(product, 'EGP', { priority: index < firstRowCount })).join('');
   bindProductCards(grid);
   document.querySelector('#header-product-count').textContent = String(state.total);
   const first = state.total ? (state.page - 1) * PRODUCTS_PAGE_SIZE + 1 : 0;

@@ -64,5 +64,10 @@ export function initNavbar() {
   });
   scrim?.addEventListener('click', closeMenu);
   panel.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
+  let touchStartX = 0;
+  panel.addEventListener('touchstart', (event) => { touchStartX = event.changedTouches[0].clientX; }, { passive: true });
+  panel.addEventListener('touchend', (event) => {
+    if (event.changedTouches[0].clientX - touchStartX > 70) closeMenu();
+  }, { passive: true });
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeMenu(); });
 }
