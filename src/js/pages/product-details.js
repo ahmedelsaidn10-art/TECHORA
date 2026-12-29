@@ -331,10 +331,9 @@ export async function initProductDetailsPage() {
   const productId = new URLSearchParams(window.location.search).get('id');
   const stopLoading = showLoadingState(document.querySelector('#page-content'), document.documentElement.lang === 'en' ? 'Loading product details…' : '\u062c\u0627\u0631\u064d \u062a\u062d\u0645\u064a\u0644 \u062a\u0641\u0627\u0635\u064a\u0644 \u0627\u0644\u0645\u0646\u062a\u062c…');
   let product;
-  let allProducts = [];
+  const catalogPromise = getProducts('EGP').catch(() => []);
   try {
     product = await getProductById(productId);
-    allProducts = await getProducts('EGP').catch(() => []);
   } catch (error) {
     stopLoading();
     const notFound = document.querySelector('#product-not-found');
@@ -373,10 +372,10 @@ export async function initProductDetailsPage() {
   renderSpecifications(details.specs);
   renderStories(details.stories);
   renderHighlights(details.highlights);
-  await renderReviews(product);
+  void renderReviews(product);
   initReviewDialog(product);
   initDeleteReviewDialog(product);
-  renderRelatedProducts(product, allProducts);
+  void catalogPromise.then((catalog) => renderRelatedProducts(product, catalog));
   void initProductActions(product);
   initGalleryZoom();
 }
