@@ -62,6 +62,7 @@ export default {
   "Technology discovery platform": "منصة اكتشاف الأجهزة",
   "Discover the right technology": "اكتشف التقنية المناسبة",
   "Discover the right technology for your needs": "اكتشف التقنية المناسبة لاحتياجاتك",
+  "All the tech you need, in one place": "كل اللي تحتاجه من التقنية، في مكان واحد",
   "for your lifestyle.": "لأسلوب حياتك.",
   "Discover the right technology for your lifestyle.": "اكتشف التقنية المناسبة لأسلوب حياتك.",
   "Explore the latest devices,": "تعرّف على أحدث الأجهزة،",
