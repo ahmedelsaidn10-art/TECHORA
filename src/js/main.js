@@ -21,6 +21,7 @@ const pageKeys = {
 const pageKey = pageKeys[pageName] || 'home';
 
 document.querySelector('#site-header').innerHTML = renderNavbar(pageKey);
+startHomeHeroIntro();
 document.querySelector('#site-footer').innerHTML = renderFooter();
 document.querySelector('#global-ai-chat').innerHTML = renderAiChat();
 initNavbar();
@@ -45,3 +46,21 @@ initThemeToggle();
 initLanguage();
 initAiChat();
 void updateNavigationCounts();
+
+function startHomeHeroIntro() {
+  const wordmark = document.querySelector('.home-hero-wordmark');
+  if (!wordmark) return;
+  const start = () => document.documentElement.classList.add('home-hero-ready');
+  const timer = setTimeout(start, 700);
+  const finish = () => {
+    clearTimeout(timer);
+    requestAnimationFrame(start);
+  };
+  if (!document.fonts) {
+    finish();
+    return;
+  }
+  const waitForFonts = () => document.fonts.ready.then(finish).catch(finish);
+  if (document.readyState === 'complete') waitForFonts();
+  else window.addEventListener('load', waitForFonts, { once: true });
+}
