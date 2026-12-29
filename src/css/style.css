@@ -335,7 +335,8 @@ html:not(.home-hero-ready) .home-hero-media, html:not(.home-hero-ready) .home-he
   .catalog-mobile-actions > select { min-width: 0; border: 1px solid var(--techora-border); padding-inline: .8rem; color: var(--techora-text); background: var(--techora-bg); }
   .catalog-mobile-actions #results-count-text { display: none; }
   #page-content:has(#products-catalog-grid) { padding-bottom: calc(146px + env(safe-area-inset-bottom)); }
-  #products-catalog-grid, #favorites-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+  #products-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+  #favorites-grid { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
   .product-card { padding: .55rem; }
   .product-card-media { margin-bottom: .65rem !important; border-radius: .4rem; }
   .product-card h3 { white-space: normal; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: .8rem; line-height: 1.4; }
