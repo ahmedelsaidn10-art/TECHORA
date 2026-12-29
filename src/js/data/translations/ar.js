@@ -62,6 +62,7 @@ export default {
   "قريبًا هتقدر تقارن المنتجات المحفوظة وتشوف مواصفاتها جنب بعض.": "Soon you will be able to compare saved products and view their specifications side by side.",
   "منصة اكتشاف الأجهزة": "Technology discovery platform",
   "اكتشف التقنية المناسبة": "Discover the right technology",
+  "اكتشف التقنية المناسبة لاحتياجاتك": "Discover the right technology for your needs",
   "لأسلوب حياتك.": "for your lifestyle.",
   "اكتشف التقنية المناسبة لأسلوب حياتك.": "Discover the right technology for your lifestyle.",
   "تعرّف على أحدث الأجهزة،": "Explore the latest devices,",
