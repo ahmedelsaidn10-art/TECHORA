@@ -417,3 +417,71 @@ html:not(.home-hero-ready) .home-hero-media, html:not(.home-hero-ready) .home-he
   .home-hero-wordmark { width: 100%; }
   .home-hero-media, .home-hero-description, .home-hero-subline, .home-hero-cta, .home-hero-wordmark, .home-hero-letter-glyph { animation: none !important; transform: none !important; opacity: 1 !important; filter: none !important; }
 }
+
+/* Product card hover: lift, image zoom, accent border, slide-up chip.
+   Hover-capable pointers only, so touch devices never get a stuck hover state. */
+@media (hover: hover) and (pointer: fine) {
+  .product-card {
+    transition: transform .27s cubic-bezier(.22, .68, .28, 1), border-color .27s ease-out, box-shadow .27s ease-out;
+  }
+  .product-card:hover,
+  .product-card:focus-within {
+    transform: translateY(-6px);
+    border-color: color-mix(in srgb, var(--techora-accent) 45%, var(--techora-border));
+    box-shadow: 0 20px 34px -20px rgb(23 19 15 / .45), 0 8px 18px -12px rgb(255 92 36 / .4);
+  }
+  .dark .product-card:hover,
+  .dark .product-card:focus-within {
+    border-color: color-mix(in srgb, var(--techora-accent) 50%, var(--techora-border));
+    box-shadow: 0 22px 36px -20px rgb(0 0 0 / .8), 0 8px 18px -12px rgb(255 92 36 / .35);
+  }
+  .product-card-media img {
+    transition: transform .3s cubic-bezier(.22, .68, .28, 1);
+  }
+  .product-card:hover .product-card-media img,
+  .product-card:focus-within .product-card-media img {
+    transform: scale(1.06);
+  }
+  .product-card-media::after {
+    content: "عرض المنتج";
+    position: absolute;
+    z-index: 2;
+    inset-inline-start: .6rem;
+    bottom: .6rem;
+    padding: .38rem .7rem;
+    border-radius: 999px;
+    background: var(--techora-accent);
+    color: var(--techora-on-accent);
+    font-size: .7rem;
+    font-weight: 700;
+    line-height: 1.1;
+    box-shadow: 0 8px 16px -8px rgb(255 92 36 / .75);
+    opacity: 0;
+    transform: translateY(calc(100% + .9rem));
+    transition: transform .27s cubic-bezier(.22, .68, .28, 1), opacity .2s ease-out;
+    pointer-events: none;
+  }
+  html[lang="en"] .product-card-media::after { content: "View product"; }
+  .product-card:hover .product-card-media::after,
+  .product-card:focus-within .product-card-media::after {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card,
+  .product-card:hover,
+  .product-card:focus-within,
+  .product-card-media img,
+  .product-card:hover .product-card-media img,
+  .product-card:focus-within .product-card-media img,
+  .product-card-media::after,
+  .product-card:hover .product-card-media::after,
+  .product-card:focus-within .product-card-media::after {
+    transition: none !important;
+    transform: none !important;
+  }
+  .product-card:hover .product-card-media::after,
+  .product-card:focus-within .product-card-media::after { opacity: 1; }
+}
