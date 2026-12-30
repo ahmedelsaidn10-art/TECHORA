@@ -23,3 +23,16 @@ export async function toggleProductComparison(productId) {
   }
   return toggleCollectionId('comparison', id);
 }
+
+// Products the catalog no longer has must not stay in the list: they cannot be
+// rendered, they still inflate the navbar counter, and they use up one of the
+// three comparison slots.
+export async function pruneComparedProductIds(validProductIds) {
+  const validIds = new Set((validProductIds || []).map(String));
+  if (!validIds.size) return getComparedProductIds();
+  readCollection('comparison')
+    .map(String)
+    .filter((id) => !validIds.has(id))
+    .forEach((id) => toggleCollectionId('comparison', id));
+  return getComparedProductIds();
+}
