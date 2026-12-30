@@ -1,6 +1,6 @@
 import comparisonTemplate from '../html/comparison-page.html?raw';
 import { getProducts } from '../../js/services/products.service.js';
-import { getComparedProductIds, toggleProductComparison, MAX_COMPARISON_PRODUCTS } from '../../js/services/comparison.service.js';
+import { toggleProductComparison, pruneComparedProductIds, MAX_COMPARISON_PRODUCTS } from '../../js/services/comparison.service.js';
 import { updateNavigationCounts } from './product-card.js';
 import { showLoadingState } from '../../js/utils/loading.js';
 import { localizedApiError } from '../../js/services/api.service.js';
@@ -119,7 +119,7 @@ function renderPicker() {
 }
 
 async function render() {
-  const selectedIds = await getComparedProductIds();
+  const selectedIds = await pruneComparedProductIds(state.products.map((product) => String(product.id)));
   state.selected = selectedIds.map((id) => state.products.find((product) => String(product.id) === id)).filter(Boolean);
   document.querySelector('#comparison-count').textContent = document.documentElement.lang === 'en'
     ? `${state.selected.length} of ${MAX_COMPARISON_PRODUCTS} products`
